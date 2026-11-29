@@ -8,6 +8,7 @@ import ctypes
 import os
 import signal
 import sys
+import tempfile
 import threading
 import time
 
@@ -81,55 +82,67 @@ def _mark_mouse_up(button):
         _MOUSE_DOWN_BUTTONS.discard(button)
 
 
+def _windows_foreground_info():
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u = ctypes.windll.user32
+        hwnd = u.GetForegroundWindow()
+        if not hwnd:
+            return '', '', ''
+        buf = ctypes.create_unicode_buffer(512)
+        u.GetWindowTextW(hwnd, buf, 512)
+        cls_buf = ctypes.create_unicode_buffer(256)
+        u.GetClassNameW(hwnd, cls_buf, 256)
+        pid = wintypes.DWORD()
+        u.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        proc = ''
+        try:
+            k32 = ctypes.windll.kernel32
+            handle = k32.OpenProcess(0x1000, False, pid.value)
+            if handle:
+                path_buf = ctypes.create_unicode_buffer(1024)
+                size = wintypes.DWORD(1024)
+                if k32.QueryFullProcessImageNameW(handle, 0, path_buf, ctypes.byref(size)):
+                    proc = os.path.basename(path_buf.value)
+                k32.CloseHandle(handle)
+        except Exception:
+            pass
+        return buf.value or '', proc or '', cls_buf.value or ''
+    except Exception:
+        return '', '', ''
+
+
+def _linux_foreground_info():
+    try:
+        import subprocess
+        out = subprocess.run(['xdotool', 'getactivewindow', 'getwindowname'],
+                             capture_output=True, text=True, timeout=2)
+        return (out.stdout or '').strip(), '', ''
+    except Exception:
+        return '', '', ''
+
+
+def _macos_foreground_info():
+    try:
+        import subprocess
+        out = subprocess.run(
+            ['osascript', '-e',
+             'tell application "System Events" to get name of first application process whose frontmost is true'],
+            capture_output=True, text=True, timeout=2)
+        return '', (out.stdout or '').strip(), ''
+    except Exception:
+        return '', '', ''
+
+
 def get_foreground_window_info():
     """返回当前前台窗口 (title, process_name, class_name)；不支持的平台返回空串。"""
     if IS_WINDOWS:
-        try:
-            import ctypes
-            from ctypes import wintypes
-            u = ctypes.windll.user32
-            hwnd = u.GetForegroundWindow()
-            if not hwnd:
-                return '', '', ''
-            buf = ctypes.create_unicode_buffer(512)
-            u.GetWindowTextW(hwnd, buf, 512)
-            cls_buf = ctypes.create_unicode_buffer(256)
-            u.GetClassNameW(hwnd, cls_buf, 256)
-            pid = wintypes.DWORD()
-            u.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-            proc = ''
-            try:
-                k32 = ctypes.windll.kernel32
-                handle = k32.OpenProcess(0x1000, False, pid.value)
-                if handle:
-                    path_buf = ctypes.create_unicode_buffer(1024)
-                    size = wintypes.DWORD(1024)
-                    if k32.QueryFullProcessImageNameW(handle, 0, path_buf, ctypes.byref(size)):
-                        proc = os.path.basename(path_buf.value)
-                    k32.CloseHandle(handle)
-            except Exception:
-                pass
-            return buf.value or '', proc or '', cls_buf.value or ''
-        except Exception:
-            return '', '', ''
+        return _windows_foreground_info()
     if IS_LINUX:
-        try:
-            import subprocess
-            out = subprocess.run(['xdotool', 'getactivewindow', 'getwindowname'],
-                                 capture_output=True, text=True, timeout=2)
-            return (out.stdout or '').strip(), '', ''
-        except Exception:
-            return '', '', ''
+        return _linux_foreground_info()
     if IS_MACOS:
-        try:
-            import subprocess
-            out = subprocess.run(
-                ['osascript', '-e',
-                 'tell application "System Events" to get name of first application process whose frontmost is true'],
-                capture_output=True, text=True, timeout=2)
-            return '', (out.stdout or '').strip(), ''
-        except Exception:
-            return '', '', ''
+        return _macos_foreground_info()
     return '', '', ''
 
 
@@ -203,7 +216,13 @@ def detect_input_backend():
             "请在登录界面切换到 X11 会话；或安装 ydotool 并启动 ydotoold（当前用户需加入 input 组）。"
             + doc)
     uid = getattr(os, 'getuid', lambda: 0)()
-    if not (os.environ.get('YDOTOOL_SOCKET') or os.path.exists('/tmp/.ydotool_socket')
+    tmp_socket = os.path.join(tempfile.gettempdir(), '.ydotool_socket')
+    # ydotoold 的默认路径是 /tmp/.ydotool_socket；TMPDIR/PrivateTmp 场景下
+    # tempfile.gettempdir() 可能指向别处，两个位置都查，避免误报。
+    legacy_socket = os.path.join(os.sep, 'tmp', '.ydotool_socket')
+    if not (os.environ.get('YDOTOOL_SOCKET')
+            or os.path.exists(tmp_socket)
+            or os.path.exists(legacy_socket)
             or os.path.exists('/run/user/%d/.ydotool_socket' % uid)):
         print("提示：未检测到 ydotoold socket，若点击失败请先启动 ydotoold")
     return True, 'wayland', ''

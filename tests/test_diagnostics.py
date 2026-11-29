@@ -232,8 +232,8 @@ class PackageTests(unittest.TestCase):
             self.assertTrue(os.path.isfile(path))
             with zipfile.ZipFile(path) as zf:
                 names = set(zf.namelist())
-                self.assertTrue({'diagnostics.json', 'summary.txt',
-                                 'config.json', 'manifest.json'} <= names)
+                self.assertLessEqual({'diagnostics.json', 'summary.txt',
+                                      'config.json', 'manifest.json'}, names)
                 self.assertIn('logs/app.log.tail.txt', names)
                 self.assertIn('logs/crash.log.tail.txt', names)
                 diagnostics_text = zf.read('diagnostics.json').decode('utf-8')

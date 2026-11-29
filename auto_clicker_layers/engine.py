@@ -14,6 +14,7 @@ INTERVAL_UNITS = ('ms', 's', 'min', 'h')
 MAX_CPS = 200
 MAX_HOLD_MS = 5000
 WEEKDAY_LABELS = {'每天': [1, 2, 3, 4, 5, 6, 7], '工作日': [1, 2, 3, 4, 5], '周末': [6, 7]}
+MSG_SCHEDULE_TIME_RANGE = '时间需在 00:00–23:59'
 
 
 class PauseGate:
@@ -251,13 +252,13 @@ def parse_schedule_start(value):
     except ValueError:
         raise ValueError('时间格式需为 HH:MM')
     if not (0 <= hour <= 23 and 0 <= minute <= 59):
-        raise ValueError('时间需在 00:00–23:59')
+        raise ValueError(MSG_SCHEDULE_TIME_RANGE)
     return hour, minute
 
 
 def weekdays_to_label(weekdays):
     try:
-        days = sorted(set(int(d) for d in weekdays))
+        days = sorted({int(d) for d in weekdays})
     except (TypeError, ValueError):
         days = [1, 2, 3, 4, 5]
     if days == [1, 2, 3, 4, 5, 6, 7]:
@@ -338,6 +339,56 @@ def periods_to_text(periods):
     return ';'.join(parts)
 
 
+def _normalize_period_start(raw_start):
+    if isinstance(raw_start, (list, tuple)) and len(raw_start) == 2:
+        start = (int(raw_start[0]), int(raw_start[1]))
+        if not (0 <= start[0] <= 23 and 0 <= start[1] <= 59):
+            raise ValueError(MSG_SCHEDULE_TIME_RANGE)
+        return start
+    return parse_schedule_start(raw_start)
+
+
+def _normalize_period_stop(item):
+    try:
+        stop_min = int(item.get('stop_after_min', item.get('stop', 0)) or 0)
+    except (TypeError, ValueError):
+        raise ValueError('运行分钟需为整数')
+    if stop_min < 0 or stop_min > 1440:
+        raise ValueError('运行分钟需在 0–1440')
+    return stop_min
+
+
+def _normalize_period_days(days, fallback):
+    if days is None:
+        days = (fallback or {}).get('weekdays') if isinstance(fallback, dict) else [1, 2, 3, 4, 5]
+    try:
+        days = sorted({int(d) for d in days if 1 <= int(d) <= 7})
+    except (TypeError, ValueError):
+        days = [1, 2, 3, 4, 5]
+    return days or [1, 2, 3, 4, 5]
+
+
+def _fallback_period(fallback):
+    raw_start = fallback.get('start', (9, 0))
+    if isinstance(raw_start, (list, tuple)) and len(raw_start) == 2:
+        start = _normalize_period_start(raw_start)
+    else:
+        try:
+            start = parse_schedule_start(raw_start)
+        except (TypeError, ValueError) as exc:
+            raise ValueError('单时段开始时间无效：%s' % exc)
+    try:
+        stop_min = max(0, int(fallback.get('stop_after_min', 0) or 0))
+    except (TypeError, ValueError):
+        raise ValueError('单时段运行分钟需为整数')
+    days = _normalize_period_days(fallback.get('weekdays', [1, 2, 3, 4, 5]), None)
+    return {
+        'start': start,
+        'stop_after_min': stop_min,
+        'weekdays': days,
+    }
+
+
 def normalize_schedule_periods(periods, fallback=None):
     """规范化多时段；无效项抛 ValueError，全部无效时回落到 fallback/单时段。"""
     if periods is None:
@@ -350,58 +401,50 @@ def normalize_schedule_periods(periods, fallback=None):
     for item in periods:
         if not isinstance(item, dict):
             raise ValueError('多时段项需为对象')
-        raw_start = item.get('start_at', item.get('start', '09:00'))
-        if isinstance(raw_start, (list, tuple)) and len(raw_start) == 2:
-            start = (int(raw_start[0]), int(raw_start[1]))
-            if not (0 <= start[0] <= 23 and 0 <= start[1] <= 59):
-                raise ValueError('时间需在 00:00–23:59')
-        else:
-            start = parse_schedule_start(raw_start)
-        try:
-            stop_min = int(item.get('stop_after_min', item.get('stop', 0)) or 0)
-        except (TypeError, ValueError):
-            raise ValueError('运行分钟需为整数')
-        if stop_min < 0 or stop_min > 1440:
-            raise ValueError('运行分钟需在 0–1440')
-        days = item.get('weekdays', (fallback or {}).get('weekdays') if isinstance(fallback, dict) else None)
-        if days is None:
-            days = (fallback or {}).get('weekdays') if isinstance(fallback, dict) else [1, 2, 3, 4, 5]
-        try:
-            days = sorted(set(int(d) for d in days if 1 <= int(d) <= 7))
-        except (TypeError, ValueError):
-            days = [1, 2, 3, 4, 5]
-        if not days:
-            days = [1, 2, 3, 4, 5]
+        start = _normalize_period_start(item.get('start_at', item.get('start', '09:00')))
+        stop_min = _normalize_period_stop(item)
+        days = _normalize_period_days(item.get('weekdays'), fallback)
         normalized.append({'start': start, 'stop_after_min': stop_min, 'weekdays': days})
     if not normalized and isinstance(fallback, dict):
-        raw_start = fallback.get('start', (9, 0))
-        if isinstance(raw_start, (list, tuple)) and len(raw_start) == 2:
-            start = (int(raw_start[0]), int(raw_start[1]))
-            if not (0 <= start[0] <= 23 and 0 <= start[1] <= 59):
-                raise ValueError('时间需在 00:00–23:59')
-        else:
-            try:
-                start = parse_schedule_start(raw_start)
-            except (TypeError, ValueError) as exc:
-                raise ValueError('单时段开始时间无效：%s' % exc)
-        try:
-            stop_min = max(0, int(fallback.get('stop_after_min', 0) or 0))
-        except (TypeError, ValueError):
-            raise ValueError('单时段运行分钟需为整数')
-        try:
-            legacy_days = sorted(set(
-                int(d) for d in fallback.get('weekdays', [1, 2, 3, 4, 5])
-                if 1 <= int(d) <= 7))
-        except (TypeError, ValueError):
-            legacy_days = [1, 2, 3, 4, 5]
-        normalized = [{
-            'start': start,
-            'stop_after_min': stop_min,
-            'weekdays': legacy_days or [1, 2, 3, 4, 5],
-        }]
+        normalized = [_fallback_period(fallback)]
     if len(normalized) > MAX_SCHEDULE_PERIODS:
         raise ValueError('多时段最多 %d 段' % MAX_SCHEDULE_PERIODS)
     return sorted(normalized, key=lambda p: p['start'])
+
+
+def _period_range(day, start, duration):
+    base = (day - 1) * 1440 + start[0] * 60 + start[1]
+    return base, base + duration
+
+
+def _periods_overlap(first, second, dur1, dur2):
+    for day1 in first['weekdays']:
+        for day2 in second['weekdays']:
+            start1, end1 = _period_range(day1, first['start'], dur1)
+            start2, _ = _period_range(day2, second['start'], dur2)
+            for shift in (-10080, 0, 10080):
+                shifted_start = start2 + shift
+                if start1 < shifted_start + dur2 and shifted_start < end1:
+                    return True
+    return False
+
+
+def _validate_pair_overlap(first, second):
+    common = set(first['weekdays']) & set(second['weekdays'])
+    if common and first['start'] == second['start']:
+        raise ValueError('时段开始时间重复：%02d:%02d' % first['start'])
+    dur1 = max(0, int(first['stop_after_min']))
+    dur2 = max(0, int(second['stop_after_min']))
+    if dur1 <= 0 and dur2 <= 0:
+        return
+    # 不能先按“共同 weekday”裁剪：一段周日 23:00 跨到周一，另一段只在
+    # 周一，两段 weekday 集合无交集但实际时间轴重叠。_periods_overlap
+    # 已经用 ±1 周平移处理跨日，这里直接交给它判断。
+    if _periods_overlap(first, second, dur1, dur2):
+        raise ValueError(
+            '时段重叠：%02d:%02d-%d 与 %02d:%02d-%d' % (
+                first['start'][0], first['start'][1], dur1,
+                second['start'][0], second['start'][1], dur2))
 
 
 def validate_schedule_no_overlap(periods):
@@ -411,31 +454,9 @@ def validate_schedule_no_overlap(periods):
     stop_after_min=0 视为瞬时开始，只参与重复开始校验。
     """
     normalized = normalize_schedule_periods(periods)
-    def _hm(start):
-        return '%02d:%02d' % start
-
     for i, first in enumerate(normalized):
         for second in normalized[i + 1:]:
-            common = set(first['weekdays']) & set(second['weekdays'])
-            if not common:
-                continue
-            if first['start'] == second['start']:
-                raise ValueError('时段开始时间重复：%s' % _hm(first['start']))
-            dur1 = max(0, int(first['stop_after_min']))
-            dur2 = max(0, int(second['stop_after_min']))
-            if dur1 <= 0 and dur2 <= 0:
-                continue
-            for day1 in first['weekdays']:
-                for day2 in second['weekdays']:
-                    start1 = (day1 - 1) * 1440 + first['start'][0] * 60 + first['start'][1]
-                    start2 = (day2 - 1) * 1440 + second['start'][0] * 60 + second['start'][1]
-                    for shift in (-10080, 0, 10080):
-                        s2 = start2 + shift
-                        if start1 < s2 + dur2 and s2 < start1 + dur1:
-                            raise ValueError(
-                                '时段重叠：%s-%d 与 %s-%d' % (
-                                    _hm(first['start']), dur1,
-                                    _hm(second['start']), dur2))
+            _validate_pair_overlap(first, second)
     return normalized
 
 
@@ -449,7 +470,7 @@ def schedule_latest_period(now, periods):
             occ = base + timedelta(days=delta)
             if occ.isoweekday() in period['weekdays'] and occ <= now:
                 if latest is None or occ > latest['occurrence']:
-                    latest = dict(occurrence=occ, stop_after_min=period['stop_after_min'])
+                    latest = {'occurrence': occ, 'stop_after_min': period['stop_after_min']}
     return latest
 
 

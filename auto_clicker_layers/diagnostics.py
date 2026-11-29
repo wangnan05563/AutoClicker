@@ -54,7 +54,7 @@ SAFE_CONFIG_KEYS = (
 _SENSITIVE_KEYS = re.compile(
     r"password|passwd|token|secret|api[_-]?key|cookie|authorization", re.I
 )
-_USER_DIR_RE = re.compile(r"([A-Za-z]:\\Users\\)[^\\\r\n]+", re.I)
+_USER_DIR_RE = re.compile(r"([A-Z]:\\Users\\)[^\\\r\n]+", re.I)
 _HOME_DIR_RE = re.compile(r"(/home/)[^/\s]+", re.I)
 _SECRET_LINE_RE = re.compile(
     r"(?i)(password|passwd|token|secret|api[_-]?key|cookie|authorization)"
@@ -225,6 +225,35 @@ def _hotkey_check(context):
     )
 
 
+def _autostart_path_suffix(info):
+    path = info.get("path")
+    return "：%s" % path if path else ""
+
+
+def _autostart_enabled_check(info, registered, error):
+    if error:
+        return _check(
+            "autostart", "开机自启", STATUS_FAIL,
+            "已开启但读取/写入自启项失败：%s" % error,
+            "1) 检查 HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run 写权限；"
+            "2) 关闭安全软件对该注册表项的拦截；3) 关闭再重新开启自启开关。",
+        )
+    if registered and info.get("path_exists") is False:
+        return _check(
+            "autostart", "开机自启", STATUS_FAIL,
+            "自启项指向的程序不存在%s" % _autostart_path_suffix(info),
+            "在设置页关闭后再开启“开机自动启动”，让自启项指向当前安装位置。",
+        )
+    if registered:
+        return _check("autostart", "开机自启", STATUS_OK,
+                      "已开启，自启项存在%s" % _autostart_path_suffix(info))
+    return _check(
+        "autostart", "开机自启", STATUS_FAIL,
+        "配置已开启，但未找到自启项",
+        "在设置页先关闭“开机自动启动”，保存后再开启；仍失败时按权限项处理。",
+    )
+
+
 def _autostart_check(context):
     info = context.get("autostart") or {}
     supported = bool(info.get("supported", False))
@@ -235,31 +264,9 @@ def _autostart_check(context):
         return _check("autostart", "开机自启", STATUS_WARN,
                       "当前平台不支持开机自启",
                       "Windows 支持 HKCU Run；Linux 支持 ~/.config/autostart。其他平台请手动配置。")
-    if enabled and error:
-        return _check(
-            "autostart", "开机自启", STATUS_FAIL,
-            "已开启但读取/写入自启项失败：%s" % error,
-            "1) 检查 HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run 写权限；"
-            "2) 关闭安全软件对该注册表项的拦截；3) 关闭再重新开启自启开关。",
-        )
-    if enabled and registered and info.get("path_exists") is False:
-        return _check(
-            "autostart", "开机自启", STATUS_FAIL,
-            "自启项指向的程序不存在%s" % (
-                "：%s" % info.get("path") if info.get("path") else ""),
-            "在设置页关闭后再开启“开机自动启动”，让自启项指向当前安装位置。",
-        )
-    if enabled and registered:
-        return _check("autostart", "开机自启", STATUS_OK,
-                      "已开启，自启项存在%s" % (
-                          "：%s" % info.get("path") if info.get("path") else ""))
-    if enabled and not registered:
-        return _check(
-            "autostart", "开机自启", STATUS_FAIL,
-            "配置已开启，但未找到自启项",
-            "在设置页先关闭“开机自动启动”，保存后再开启；仍失败时按权限项处理。",
-        )
-    if (not enabled) and registered:
+    if enabled:
+        return _autostart_enabled_check(info, registered, error)
+    if registered:
         return _check(
             "autostart", "开机自启", STATUS_WARN,
             "配置已关闭，但系统仍保留自启项",

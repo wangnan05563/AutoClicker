@@ -6,7 +6,7 @@
 """
 import ctypes
 import os
-import random
+import secrets
 import sys
 
 MOD_ALT = 0x0001
@@ -93,7 +93,7 @@ def probe_windows_hotkey(text):
     mods, vk, _, error = parse_hotkey(text)
     if error:
         return False, error
-    probe_id = random.randint(0x4000, 0x7FFF)
+    probe_id = 0x4000 + secrets.randbelow(0x4000)
     user32 = ctypes.windll.user32
     try:
         if user32.RegisterHotKey(0, probe_id, mods, vk):

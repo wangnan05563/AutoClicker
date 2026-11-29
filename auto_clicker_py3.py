@@ -132,6 +132,129 @@ KEEPALIVE_INTERVAL = 30
 # 复用文案与文件类型（S1192：避免同一字面量重复定义）
 MSG_SAVE_CONFIG_FAILED = "保存配置失败: "
 JSON_FILE_PATTERN = "*.json"
+JSON_EXTENSION = ".json"
+CSV_FILE_PATTERN = "*.csv"
+AUTO_CLICKER_LOG_DIR = "~/.auto_clicker_logs"
+AUTO_CLICKER_DIAGNOSTICS_DIR = "~/.auto_clicker_diagnostics"
+EVENT_RETURN = "<Return>"
+EVENT_CONFIGURE = "<Configure>"
+EVENT_ESCAPE = "<Escape>"
+EVENT_COMBOBOX_SELECTED = "<<ComboboxSelected>>"
+MSG_CLICK_THREAD_RUNNING = "点击线程仍在继续，可按 F8/Esc 停止"
+MSG_VIEW_DIAGNOSTICS = "请查看诊断"
+MSG_INPUT_BACKEND_UNAVAILABLE = "输入后端不可用"
+MSG_TOTAL_STATUS = "总体状态：%s"
+MSG_EXPORT_RUN_STATS = "导出运行统计"
+MSG_JSON_FILE = "JSON 文件"
+MSG_IMPORT_MULTI_POINT = "导入多点配置"
+MSG_INLINE_DIAGNOSTIC = "行内诊断：%s；可点“诊断”查看环境检查。"
+MSG_PLAYBACK_STOPPED = "回放已停止"
+GEOMETRY_OFFSET = "+%d+%d"
+
+
+# ==================== P2 矢量图标绘制（UI-02） ====================
+def _draw_icon_play(d, size, color):
+    d.polygon([(size * 0.30, size * 0.20), (size * 0.30, size * 0.80),
+               (size * 0.80, size * 0.50)], fill=color)
+
+
+def _draw_icon_stop(d, size, color):
+    d.rectangle([size * 0.28, size * 0.28, size * 0.72, size * 0.72], fill=color)
+
+
+def _draw_icon_target(d, size, color):
+    d.ellipse([size * 0.18, size * 0.18, size * 0.82, size * 0.82], outline=color, width=2)
+    d.line([(size * 0.5, size * 0.10), (size * 0.5, size * 0.90)], fill=color, width=2)
+    d.line([(size * 0.10, size * 0.5), (size * 0.90, size * 0.5)], fill=color, width=2)
+
+
+def _draw_icon_gear(d, size, color):
+    import math
+    d.ellipse([size * 0.30, size * 0.30, size * 0.70, size * 0.70], outline=color, width=2)
+    for angle in range(0, 360, 45):
+        radians = math.radians(angle)
+        d.line([
+            (size * 0.5 + 0.30 * size * math.cos(radians),
+             size * 0.5 + 0.30 * size * math.sin(radians)),
+            (size * 0.5 + 0.42 * size * math.cos(radians),
+             size * 0.5 + 0.42 * size * math.sin(radians)),
+        ], fill=color, width=2)
+
+
+def _draw_icon_clipboard(d, size, color):
+    d.rectangle([size * 0.30, size * 0.22, size * 0.70, size * 0.80], outline=color, width=2)
+    d.rectangle([size * 0.40, size * 0.14, size * 0.60, size * 0.26], outline=color, width=2)
+
+
+def _draw_icon_broom(d, size, color):
+    d.line([(size * 0.25, size * 0.65), (size * 0.70, size * 0.25)], fill=color, width=3)
+    d.line([(size * 0.30, size * 0.78), (size * 0.72, size * 0.40)], fill=color, width=3)
+
+
+def _draw_icon_funnel(d, size, color):
+    d.line([(size * 0.20, size * 0.25), (size * 0.80, size * 0.25),
+            (size * 0.55, size * 0.55), (size * 0.55, size * 0.80),
+            (size * 0.45, size * 0.80), (size * 0.45, size * 0.55)],
+           fill=color, width=2, closed=True)
+
+
+def _draw_icon_folder(d, size, color):
+    d.rectangle([size * 0.20, size * 0.35, size * 0.80, size * 0.75], outline=color, width=2)
+    d.line([(size * 0.20, size * 0.35), (size * 0.35, size * 0.25),
+            (size * 0.55, size * 0.25), (size * 0.55, size * 0.35)], fill=color, width=2)
+
+
+def _draw_icon_shield(d, size, color):
+    d.polygon([(size * 0.5, size * 0.15), (size * 0.82, size * 0.28),
+               (size * 0.82, size * 0.55), (size * 0.5, size * 0.85),
+               (size * 0.18, size * 0.55), (size * 0.18, size * 0.28)],
+              outline=color, width=2)
+
+
+def _draw_icon_clock(d, size, color):
+    d.ellipse([size * 0.18, size * 0.18, size * 0.82, size * 0.82], outline=color, width=2)
+    d.line([(size * 0.5, size * 0.5), (size * 0.5, size * 0.30)], fill=color, width=2)
+    d.line([(size * 0.5, size * 0.5), (size * 0.68, size * 0.5)], fill=color, width=2)
+
+
+def _draw_icon_check(d, size, color):
+    d.line([(size * 0.18, size * 0.52), (size * 0.42, size * 0.76),
+            (size * 0.84, size * 0.28)], fill=color, width=2)
+
+
+def _draw_icon_repeat(d, size, color):
+    d.arc([size * 0.18, size * 0.22, size * 0.82, size * 0.78], 200, 340,
+          fill=color, width=2)
+    d.arc([size * 0.18, size * 0.22, size * 0.82, size * 0.78], 20, 160,
+          fill=color, width=2)
+    d.line([(size * 0.18, size * 0.50), (size * 0.30, size * 0.38),
+            (size * 0.22, size * 0.28)], fill=color, width=2)
+
+
+def _draw_icon_laptop(d, size, color):
+    d.rectangle([size * 0.22, size * 0.24, size * 0.78, size * 0.66], outline=color, width=2)
+    d.line([(size * 0.14, size * 0.78), (size * 0.86, size * 0.78)], fill=color, width=2)
+
+
+_ICON_DRAWERS = {
+    'play': _draw_icon_play,
+    'stop': _draw_icon_stop,
+    'target': _draw_icon_target,
+    'gear': _draw_icon_gear,
+    'clipboard': _draw_icon_clipboard,
+    'broom': _draw_icon_broom,
+    'funnel': _draw_icon_funnel,
+    'folder': _draw_icon_folder,
+    'shield': _draw_icon_shield,
+    'clock': _draw_icon_clock,
+    'check': _draw_icon_check,
+    'repeat': _draw_icon_repeat,
+    'laptop': _draw_icon_laptop,
+}
+
+# PhotoImage 缓存上限：图标组合通常只有个位数，设置上限只用于兜底用户
+# 反复导入大量自定义主题/颜色时的长期内存增长。
+_ICON_CACHE_LIMIT = 64
 
 # ==================== 崩溃诊断（独立于 UI/日志初始化）====================
 # 目标：即使 UI 尚未建立、Tk 回调抛异常、后台线程崩溃或进程收到致命信号，
@@ -230,9 +353,6 @@ from auto_clicker_layers.ui import RegionSelector, NoticeBar, prewarm_region_sel
 # ERROR_ALREADY_EXISTS常量（在pywin32中可能未定义）
 ERROR_ALREADY_EXISTS = 183
 
-# 单实例检查 - 使用互斥锁
-# 允许通过环境变量覆盖互斥名/窗口标题，便于隔离测试与多版本并行启动；
-# 未设置时保持生产默认值不变。
 SINGLE_INSTANCE_MUTEX_NAME = os.environ.get(
     "AUTOCLICKER_MUTEX_NAME", "AutoClicker_SingleInstance_Mutex")
 SINGLE_INSTANCE_LOCK_FILE = os.path.expanduser("~/.autoclicker.lock")
@@ -339,8 +459,8 @@ class AutoClicker:
         self._region_selector = None
         self._region_starting = False
         self.config_file = os.path.expanduser("~/.auto_clicker_config_py3.json")
-        self.log_dir = os.path.expanduser("~/.auto_clicker_logs")
-        self.diagnostics_dir = os.path.expanduser("~/.auto_clicker_diagnostics")
+        self.log_dir = os.path.expanduser(AUTO_CLICKER_LOG_DIR)
+        self.diagnostics_dir = os.path.expanduser(AUTO_CLICKER_DIAGNOSTICS_DIR)
         # 首启检测（6.9.1 引导与预设配置）：配置不存在即视为首次运行
         self.first_run = not os.path.exists(self.config_file)
         # FR-L01：会话输入能力探测（Wayland 降级，须早于 setup_ui 建按钮）
@@ -510,7 +630,7 @@ class AutoClicker:
         # 避免窗口在“未响应”状态下被阻塞十几秒（007 启动回退实测）。
         self.root.update_idletasks()
         if self.theme_mode == 'system':
-            self.root.after(5000, self._poll_system_theme)
+            self._schedule_system_theme_poll()
         
         # 6.9.1 引导与预设配置：首次运行写入推荐安全预设并弹出引导
         if self.first_run:
@@ -532,7 +652,7 @@ class AutoClicker:
         try:
             import logging
             from logging.handlers import RotatingFileHandler
-            self.log_dir = os.path.expanduser("~/.auto_clicker_logs")
+            self.log_dir = os.path.expanduser(AUTO_CLICKER_LOG_DIR)
             os.makedirs(self.log_dir, exist_ok=True)
             log_file = os.path.join(self.log_dir, "autoclicker.log")
             self._file_logger = logging.getLogger("autoclicker")
@@ -675,59 +795,34 @@ class AutoClicker:
 
     # ==================== P2 矢量图标工厂（UI-02，无 PIL 时降级为文本） ====================
     def make_icon(self, name, size=16, color='#333333'):
-        """生成单色矢量图标的 tk.PhotoImage；无 PIL 时返回 None（调用方降级为文本）"""
+        """生成单色矢量图标的 tk.PhotoImage；无 PIL 时返回 None（调用方降级为文本）
+
+        同一 (name, size, color) 复用同一个 PhotoImage。主题轮询旧实现每 5s
+        重建三个按钮图标，旧 PhotoImage 会在按钮仍持有时被释放；缓存后不再
+        产生无意义的 Tk 图像创建/删除，也避免重复绘制阻塞主线程。
+        """
+        drawer = _ICON_DRAWERS.get(name)
+        if drawer is None:
+            return None
+        cache = getattr(self, '_icon_cache', None)
+        if cache is None:
+            cache = {}
+            self._icon_cache = cache
+        key = (str(name), int(size), str(color))
+        cached = cache.get(key)
+        if cached is not None:
+            return cached
         try:
             from PIL import Image, ImageDraw, ImageTk
             img = Image.new('RGBA', (size, size), (0, 0, 0, 0))
-            d = ImageDraw.Draw(img)
-            c = color
-            if name == 'play':
-                d.polygon([(size*0.30, size*0.20), (size*0.30, size*0.80), (size*0.80, size*0.50)], fill=c)
-            elif name == 'stop':
-                d.rectangle([size*0.28, size*0.28, size*0.72, size*0.72], fill=c)
-            elif name == 'target':
-                d.ellipse([size*0.18, size*0.18, size*0.82, size*0.82], outline=c, width=2)
-                d.line([(size*0.5, size*0.10), (size*0.5, size*0.90)], fill=c, width=2)
-                d.line([(size*0.10, size*0.5), (size*0.90, size*0.5)], fill=c, width=2)
-            elif name == 'gear':
-                d.ellipse([size*0.30, size*0.30, size*0.70, size*0.70], outline=c, width=2)
-                for a in range(0, 360, 45):
-                    import math
-                    r = math.radians(a)
-                    d.line([(size*0.5 + 0.30*size*math.cos(r), size*0.5 + 0.30*size*math.sin(r)),
-                            (size*0.5 + 0.42*size*math.cos(r), size*0.5 + 0.42*size*math.sin(r))], fill=c, width=2)
-            elif name == 'clipboard':
-                d.rectangle([size*0.30, size*0.22, size*0.70, size*0.80], outline=c, width=2)
-                d.rectangle([size*0.40, size*0.14, size*0.60, size*0.26], outline=c, width=2)
-            elif name == 'broom':
-                d.line([(size*0.25, size*0.65), (size*0.70, size*0.25)], fill=c, width=3)
-                d.line([(size*0.30, size*0.78), (size*0.72, size*0.40)], fill=c, width=3)
-            elif name == 'funnel':
-                d.line([(size*0.20, size*0.25), (size*0.80, size*0.25), (size*0.55, size*0.55), (size*0.55, size*0.80), (size*0.45, size*0.80), (size*0.45, size*0.55)], fill=c, width=2, closed=True)
-            elif name == 'folder':
-                d.rectangle([size*0.20, size*0.35, size*0.80, size*0.75], outline=c, width=2)
-                d.line([(size*0.20, size*0.35), (size*0.35, size*0.25), (size*0.55, size*0.25), (size*0.55, size*0.35)], fill=c, width=2)
-            elif name == 'shield':
-                d.polygon([(size*0.5, size*0.15), (size*0.82, size*0.28), (size*0.82, size*0.55),
-                           (size*0.5, size*0.85), (size*0.18, size*0.55), (size*0.18, size*0.28)], outline=c, width=2)
-            elif name == 'clock':
-                d.ellipse([size*0.18, size*0.18, size*0.82, size*0.82], outline=c, width=2)
-                d.line([(size*0.5, size*0.5), (size*0.5, size*0.30)], fill=c, width=2)
-                d.line([(size*0.5, size*0.5), (size*0.68, size*0.5)], fill=c, width=2)
-            elif name == 'check':
-                d.line([(size*0.18, size*0.52), (size*0.42, size*0.76),
-                        (size*0.84, size*0.28)], fill=c, width=2)
-            elif name == 'repeat':
-                d.arc([size*0.18, size*0.22, size*0.82, size*0.78], 200, 340, fill=c, width=2)
-                d.arc([size*0.18, size*0.22, size*0.82, size*0.78], 20, 160, fill=c, width=2)
-                d.line([(size*0.18, size*0.50), (size*0.30, size*0.38),
-                        (size*0.22, size*0.28)], fill=c, width=2)
-            elif name == 'laptop':
-                d.rectangle([size*0.22, size*0.24, size*0.78, size*0.66], outline=c, width=2)
-                d.line([(size*0.14, size*0.78), (size*0.86, size*0.78)], fill=c, width=2)
-            else:
-                return None
-            return ImageTk.PhotoImage(img)
+            drawer(ImageDraw.Draw(img), size, color)
+            icon = ImageTk.PhotoImage(img)
+            if len(cache) >= _ICON_CACHE_LIMIT:
+                # 只移除缓存引用；若旧图仍被按钮或 self._icon_* 持有，
+                # PhotoImage 本身不会被释放，不会重现本次致命异常。
+                cache.pop(next(iter(cache)))
+            cache[key] = icon
+            return icon
         except Exception:
             return None
 
@@ -756,6 +851,8 @@ class AutoClicker:
         self._ttk_base_theme = None
         self._pin_ttk_base_theme()
         self._current_palette = self._resolve_palette()
+        # system 主题轮询基线：只在系统深浅色真实变化时才重建整套主题。
+        self._last_system_dark = bool(self._system_is_dark())
 
     def _pin_ttk_base_theme(self):
         """AC-10：只允许在窗口映射前固定一次 ttk 基底主题。
@@ -870,7 +967,7 @@ class AutoClicker:
                         pal.get('name') or pal['id']))
                 return
             os.makedirs(self.user_theme_dir, exist_ok=True)
-            dest = os.path.join(self.user_theme_dir, pal['id'] + '.json')
+            dest = os.path.join(self.user_theme_dir, pal['id'] + JSON_EXTENSION)
             with open(dest, 'w', encoding='utf-8') as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
             self.reload_user_themes()
@@ -878,6 +975,21 @@ class AutoClicker:
             messagebox.showinfo("主题已导入", "已导入主题：%s" % (pal.get('name') or pal['id']))
         except Exception as e:
             messagebox.showerror("导入失败", str(e))
+
+    def _theme_button_error(self, attr, exc):
+        """记录一次按钮重着色错误；同一次运行去重，避免轮询重试刷屏。"""
+        errors = getattr(self, '_theme_button_errors', None)
+        if errors is None:
+            errors = set()
+            self._theme_button_errors = errors
+        if attr in errors:
+            return
+        errors.add(attr)
+        try:
+            self.log_message("按钮 %s 重着色失败: %s: %s" % (
+                attr, type(exc).__name__, exc))
+        except Exception:
+            pass
 
     def _recolor_action_buttons(self, pal):
         """按语义色重着色操作按钮（TH-02）。"""
@@ -890,10 +1002,15 @@ class AutoClicker:
         )
         for attr, key in button_colors:
             btn = getattr(self, attr, None)
-            if btn:
+            if not btn:
+                continue
+            try:
                 on_key = pal.get('on_' + key, '#ffffff')
                 btn.configure(bg=pal[key], activebackground=self._shade(pal[key]),
                               fg=on_key, activeforeground=on_key)
+            except Exception as exc:
+                self._theme_button_error(attr, exc)
+                continue
         icon_specs = (
             ('start_btn', '_icon_play', 'play', 20, 'success'),
             ('stop_btn', '_icon_stop', 'stop', 20, 'danger'),
@@ -906,16 +1023,36 @@ class AutoClicker:
             if not btn:
                 continue
             icon = self.make_icon(kind, size, pal.get('on_' + key, '#ffffff'))
-            if icon:
-                setattr(self, icon_attr, icon)
+            if not icon:
+                continue
+            # 必须先让按钮持有新图，再替换 self._icon_* 的 Python 引用。
+            # 旧顺序（setattr 后再 configure）会先释放旧 PhotoImage 的最后一个
+            # Python 引用，而按钮仍在使用旧图；Tk 重绘/配置时可能触发
+            # 0x80000003 致命异常，try/except 与 sys.excepthook 都接不住。
+            try:
                 btn.configure(image=icon, compound=tk.LEFT)
+            except Exception:
+                continue
+            setattr(self, icon_attr, icon)
 
     def _load_action_icons(self):
         """窗口可见后补绘操作按钮图标，避免 PIL 绘制阻塞首屏。"""
         if getattr(self, '_icons_ready', False):
             return
+        # 先临时置 True 让 _recolor_action_buttons 进入图标分支；失败则回滚，
+        # 避免一次异常后永久认为图标已经加载完成。
         self._icons_ready = True
-        self._recolor_action_buttons(self._current_palette)
+        try:
+            self._recolor_action_buttons(self._current_palette)
+        except Exception as exc:
+            self._icons_ready = False
+            try:
+                self.log_message("加载操作图标失败: %s: %s" % (
+                    type(exc).__name__, exc))
+            except Exception:
+                pass
+            return
+        self._icons_ready = True
 
     def _setup_keyboard_nav(self):
         """T06161：主操作按钮纳入 Tab 序，Enter 激活当前焦点按钮。"""
@@ -928,7 +1065,7 @@ class AutoClicker:
             except Exception:
                 pass
         try:
-            self.root.bind('<Return>', self._on_keyboard_activate, add='+')
+            self.root.bind(EVENT_RETURN, self._on_keyboard_activate, add='+')
         except Exception:
             pass
 
@@ -1125,8 +1262,8 @@ class AutoClicker:
         canvas.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
         canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        body.bind('<Configure>', lambda e: canvas.configure(scrollregion=canvas.bbox('all')))
-        canvas.bind('<Configure>', lambda e: canvas.itemconfig(window, width=e.width))
+        body.bind(EVENT_CONFIGURE, lambda e: canvas.configure(scrollregion=canvas.bbox('all')))
+        canvas.bind(EVENT_CONFIGURE, lambda e: canvas.itemconfig(window, width=e.width))
         canvas.bind('<Enter>', lambda e, c=canvas: setattr(self, 'main_canvas', c))
         self._page_holders[key] = holder
         self._page_canvases[key] = canvas
@@ -1417,7 +1554,7 @@ class AutoClicker:
             self._draw_run_ring()
         elif state == 'abnormal':
             self.run_state_detail_var.set(
-                "点击线程仍在继续，可按 F8/Esc 停止" if self.is_running else "请查看诊断")
+                MSG_CLICK_THREAD_RUNNING if self.is_running else MSG_VIEW_DIAGNOSTICS)
         elif state == 'paused':
             self.run_state_detail_var.set(
                 "已暂停 · 计数保留 %d 次；继续后从下一周期执行" % getattr(self, 'click_count', 0))
@@ -1427,73 +1564,89 @@ class AutoClicker:
         else:
             self.run_state_detail_var.set("等待开始")
 
+    def _ring_countdown(self, text):
+        self._ring_state = 'countdown'
+        self._ring_headline = '倒计时'
+        self._ring_subtext = text.replace('后启动', '')
+        try:
+            self.run_state_detail_var.set("准备启动")
+        except Exception:
+            pass
+
+    def _ring_running(self):
+        self._ring_state = 'running'
+        self._ring_headline = '运行中'
+        self._ring_progress = 1.0
+        self._last_abnormal_reason = ''
+        try:
+            self.sb_countdown_label.config(text="--")
+        except Exception:
+            pass
+        self._update_run_detail()
+
+    def _ring_abnormal(self):
+        self._ring_state = 'abnormal'
+        self._ring_headline = '异常'
+        self._ring_subtext = '查看诊断'
+        self._ring_progress = 1.0
+        try:
+            self.sb_countdown_label.config(text="--")
+            self.countdown_bar['value'] = 0
+        except Exception:
+            pass
+        try:
+            self.run_state_detail_var.set(
+                MSG_CLICK_THREAD_RUNNING
+                if self.is_running else MSG_VIEW_DIAGNOSTICS)
+        except Exception:
+            pass
+
+    def _ring_paused(self):
+        self._ring_state = 'paused'
+        self._ring_headline = '已暂停'
+        self._ring_subtext = '计数保留'
+        self._ring_progress = 1.0
+        try:
+            self.run_state_detail_var.set("继续后从下一周期执行")
+        except Exception:
+            pass
+
+    def _ring_stopped(self):
+        if not getattr(self, 'input_ok', True):
+            self._ring_state = 'abnormal'
+            self._ring_headline = '异常'
+            self._ring_subtext = '输入不可用'
+            self._last_abnormal_reason = getattr(
+                self, 'input_reason', MSG_INPUT_BACKEND_UNAVAILABLE)
+            try:
+                self.run_state_detail_var.set("输入不可用，启动已禁用")
+            except Exception:
+                pass
+            return
+        self._ring_state = 'stopped'
+        self._ring_headline = '已停止'
+        self._ring_subtext = '等待开始'
+        self._ring_progress = 0.0
+        self._last_abnormal_reason = ''
+        try:
+            self.run_state_detail_var.set("等待开始")
+        except Exception:
+            pass
+
     def _sync_run_ring_from_status(self, text):
         text = str(text or '').strip()
         if not hasattr(self, 'run_ring_canvas'):
             return
         if '秒后启动' in text:
-            self._ring_state = 'countdown'
-            self._ring_headline = '倒计时'
-            self._ring_subtext = text.replace('后启动', '')
-            try:
-                self.run_state_detail_var.set("准备启动")
-            except Exception:
-                pass
+            self._ring_countdown(text)
         elif text == '运行中':
-            self._ring_state = 'running'
-            self._ring_headline = '运行中'
-            self._ring_progress = 1.0
-            self._last_abnormal_reason = ''
-            try:
-                self.sb_countdown_label.config(text="--")
-            except Exception:
-                pass
-            self._update_run_detail()
+            self._ring_running()
         elif text.startswith('异常'):
-            self._ring_state = 'abnormal'
-            self._ring_headline = '异常'
-            self._ring_subtext = '查看诊断'
-            self._ring_progress = 1.0
-            try:
-                self.sb_countdown_label.config(text="--")
-                self.countdown_bar['value'] = 0
-            except Exception:
-                pass
-            try:
-                self.run_state_detail_var.set(
-                    "点击线程仍在继续，可按 F8/Esc 停止"
-                    if self.is_running else "请查看诊断")
-            except Exception:
-                pass
+            self._ring_abnormal()
         elif text == '已暂停':
-            self._ring_state = 'paused'
-            self._ring_headline = '已暂停'
-            self._ring_subtext = '计数保留'
-            self._ring_progress = 1.0
-            try:
-                self.run_state_detail_var.set("继续后从下一周期执行")
-            except Exception:
-                pass
+            self._ring_paused()
         elif text == '已停止':
-            if not getattr(self, 'input_ok', True):
-                self._ring_state = 'abnormal'
-                self._ring_headline = '异常'
-                self._ring_subtext = '输入不可用'
-                self._last_abnormal_reason = getattr(self, 'input_reason', '输入后端不可用')
-                try:
-                    self.run_state_detail_var.set("输入不可用，启动已禁用")
-                except Exception:
-                    pass
-            else:
-                self._ring_state = 'stopped'
-                self._ring_headline = '已停止'
-                self._ring_subtext = '等待开始'
-                self._ring_progress = 0.0
-                self._last_abnormal_reason = ''
-                try:
-                    self.run_state_detail_var.set("等待开始")
-                except Exception:
-                    pass
+            self._ring_stopped()
         else:
             self._ring_state = 'running'
             self._ring_headline = text or '运行中'
@@ -1547,7 +1700,7 @@ class AutoClicker:
             label.config(text="下次计划：读取失败")
 
     def _refresh_run_metrics(self):
-        """今日统计 = 已落盘基线 + 正在运行的当前会话（不提前写盘）。"""
+        """今日统计由已落盘基线加正在运行的当前会话组成（不提前写盘）。"""
         if not hasattr(self, 'today_clicks_var'):
             return
         try:
@@ -1588,7 +1741,7 @@ class AutoClicker:
                 return
             if self._last_abnormal_reason:
                 self._set_run_ring('abnormal', '异常', '查看诊断',
-                                   detail="请查看诊断",
+                                   detail=MSG_VIEW_DIAGNOSTICS,
                                    reason=self._last_abnormal_reason)
             else:
                 self._set_run_ring('running', '运行中', '00:00',
@@ -1596,8 +1749,8 @@ class AutoClicker:
                 self._update_run_detail()
         elif not getattr(self, 'input_ok', True):
             self._set_run_ring('abnormal', '异常', '输入不可用',
-                               detail=getattr(self, 'input_reason', '输入后端不可用'),
-                               reason=getattr(self, 'input_reason', '输入后端不可用'))
+                               detail=getattr(self, 'input_reason', MSG_INPUT_BACKEND_UNAVAILABLE),
+                               reason=getattr(self, 'input_reason', MSG_INPUT_BACKEND_UNAVAILABLE))
         else:
             self._set_run_ring('stopped', '已停止', '等待开始', progress=0.0,
                                detail="等待开始")
@@ -1764,7 +1917,7 @@ class AutoClicker:
                 title="导出运行历史",
                 defaultextension='.csv',
                 initialfile=_history.default_csv_name(),
-                filetypes=[("CSV 文件", "*.csv"), ("所有文件", "*.*")])
+                filetypes=[("CSV 文件", CSV_FILE_PATTERN), ("所有文件", "*.*")])
             if not path:
                 return
             _history.write_csv(path, self.run_history)
@@ -1787,7 +1940,7 @@ class AutoClicker:
         self._ring_progress = 1.0
         try:
             self.run_state_detail_var.set(
-                "点击线程仍在继续，可按 F8/Esc 停止" if self.is_running else "请查看诊断")
+                MSG_CLICK_THREAD_RUNNING if self.is_running else MSG_VIEW_DIAGNOSTICS)
             self.run_state_detail_label.config(foreground=self._color('danger'))
             self.countdown_bar['value'] = 0
         except Exception:
@@ -1795,84 +1948,100 @@ class AutoClicker:
         self._show_run_error(reason)
         self._draw_run_ring()
 
+    def _apply_theme_core(self, pal):
+        self._apply_ttk_theme_styles(pal)
+        # theme_use 会重置 ttk 样式字体，切换后需按统一基准重新覆盖
+        self._apply_ttk_fonts()
+        # 语义化重着色已知 tk/ttk 控件（TH-02）
+        self._recolor_action_buttons(pal)
+        self._recolor_semantic_labels(pal)
+        self._refresh_nav_styles()
+        # 托盘图标跟随浅/深主题刷新（T05257）
+        self._refresh_tray_icon()
+        self._restyle_tray_menu()
+
+    def _apply_theme_text_widgets(self, pal):
+        if getattr(self, 'log_text', None):
+            try:
+                self.log_text.configure(bg=pal['surface'], fg=pal['fg'])
+            except Exception:
+                pass
+        # FR-13：宏预览与状态色随主题刷新
+        if getattr(self, 'macro_preview', None):
+            try:
+                self.macro_preview.configure(bg=pal['surface'], fg=pal['fg'])
+            except Exception:
+                pass
+        if getattr(self, 'macro_status_label', None):
+            try:
+                self._macro_set_status(
+                    self.macro_status_var.get(),
+                    getattr(self, '_macro_status_kind', 'muted'))
+            except Exception:
+                pass
+        # FR-03：诊断卡片状态色与详情窗口随主题刷新
+        if getattr(self, '_diagnostics_report', None):
+            try:
+                self._set_diag_card(self._diagnostics_report)
+            except Exception:
+                pass
+        if getattr(self, '_diag_text', None):
+            try:
+                self._diag_text.configure(bg=pal['surface'], fg=pal['text'])
+                self._diag_text.tag_config(
+                    _diagnostics.STATUS_OK, foreground=pal['success'])
+                self._diag_text.tag_config(
+                    _diagnostics.STATUS_WARN, foreground=pal['warning'])
+                self._diag_text.tag_config(
+                    _diagnostics.STATUS_FAIL, foreground=pal['danger'])
+            except Exception:
+                pass
+
+    def _apply_theme_canvases(self):
+        # FR-26：状态环与统计卡随主题重着色
+        if hasattr(self, 'run_ring_canvas'):
+            try:
+                self._draw_run_ring()
+                self._refresh_run_metrics()
+            except Exception:
+                pass
+        # T06155/T06159：趋势图与多点路径预览随主题重绘
+        if getattr(self, 'history_canvas', None) is not None:
+            try:
+                self.refresh_run_history()
+            except Exception:
+                pass
+        if getattr(self, 'mp_preview_canvas', None) is not None:
+            try:
+                self._draw_multi_point_preview()
+            except Exception:
+                pass
+
     def _apply_theme(self):
-        """运行时应用主题：切换 ttk 主题 + 重着色语义化控件（TH-01/TH-02）"""
+        """运行时应用主题：切换 ttk 主题 + 重着色语义化控件（TH-01/TH-02）
+
+        返回 True 表示完整应用成功；False 表示已记录错误但界面可能只有部分
+        控件更新。_poll_system_theme 依赖该返回值决定是否提交系统主题基线，
+        避免一次失败后永久不再重试。
+        """
         try:
             pal = self._resolve_palette()
             self._current_palette = pal
-            self._apply_ttk_theme_styles(pal)
-            # theme_use 会重置 ttk 样式字体，切换后需按统一基准重新覆盖
-            self._apply_ttk_fonts()
-            # 语义化重着色已知 tk/ttk 控件（TH-02）
-            self._recolor_action_buttons(pal)
-            self._recolor_semantic_labels(pal)
-            self._refresh_nav_styles()
-            # 托盘图标跟随浅/深主题刷新（T05257）
-            self._refresh_tray_icon()
-            self._restyle_tray_menu()
-            if getattr(self, 'log_text', None):
-                try:
-                    self.log_text.configure(bg=pal['surface'], fg=pal['fg'])
-                except Exception:
-                    pass
-            # FR-13：宏预览与状态色随主题刷新
-            if getattr(self, 'macro_preview', None):
-                try:
-                    self.macro_preview.configure(bg=pal['surface'], fg=pal['fg'])
-                except Exception:
-                    pass
-            if getattr(self, 'macro_status_label', None):
-                try:
-                    self._macro_set_status(
-                        self.macro_status_var.get(),
-                        getattr(self, '_macro_status_kind', 'muted'))
-                except Exception:
-                    pass
-            # FR-03：诊断卡片状态色与详情窗口随主题刷新
-            if getattr(self, '_diagnostics_report', None):
-                try:
-                    self._set_diag_card(self._diagnostics_report)
-                except Exception:
-                    pass
-            if getattr(self, '_diag_text', None):
-                try:
-                    self._diag_text.configure(bg=pal['surface'], fg=pal['text'])
-                    self._diag_text.tag_config(
-                        _diagnostics.STATUS_OK, foreground=pal['success'])
-                    self._diag_text.tag_config(
-                        _diagnostics.STATUS_WARN, foreground=pal['warning'])
-                    self._diag_text.tag_config(
-                        _diagnostics.STATUS_FAIL, foreground=pal['danger'])
-                except Exception:
-                    pass
-            # FR-26：状态环与统计卡随主题重着色
-            if hasattr(self, 'run_ring_canvas'):
-                try:
-                    self._draw_run_ring()
-                    self._refresh_run_metrics()
-                except Exception:
-                    pass
-            # T06155/T06159：趋势图与多点路径预览随主题重绘
-            if getattr(self, 'history_canvas', None) is not None:
-                try:
-                    self.refresh_run_history()
-                except Exception:
-                    pass
-            if getattr(self, 'mp_preview_canvas', None) is not None:
-                try:
-                    self._draw_multi_point_preview()
-                except Exception:
-                    pass
+            self._apply_theme_core(pal)
+            self._apply_theme_text_widgets(pal)
+            self._apply_theme_canvases()
             try:
                 self.root.configure(bg=pal['bg'])
             except Exception:
                 pass
+            return True
         except Exception as exc:
             # L11：主题失败要可见，不能让窗口停在半套配色
             try:
                 self.log_message("应用主题失败: %s: %s" % (type(exc).__name__, exc))
             except Exception:
                 pass
+            return False
 
     def on_theme_change(self, mode):
         """切换主题并持久化（FR-33/34/35）。"""
@@ -1937,14 +2106,43 @@ class AutoClicker:
         self.save_config()
         self._apply_theme()
 
+    def _schedule_system_theme_poll(self):
+        """安排下一次系统主题检测；同一时刻只保留一个 after 回调。"""
+        if self.theme_mode != 'system':
+            return
+        if getattr(self, '_system_theme_after_id', None) is not None:
+            return
+        try:
+            self._system_theme_after_id = self.root.after(
+                5000, self._poll_system_theme)
+        except Exception:
+            self._system_theme_after_id = None
+
     def _poll_system_theme(self):
-        """system 模式下每 5s 检测系统深浅色变化并应用（TH-03）"""
+        """system 模式下每 5s 检测系统深浅色变化并应用（TH-03）。
+
+        旧实现只要 theme_mode=system 就每 5s 无条件 _apply_theme()，会反复
+        重建按钮 PhotoImage 和托盘图标，放大 Tk 图像释放竞态；现在只有系统
+        深浅色真实变化才重建主题。回调放到 finally 中重新排期，避免单次
+        异常后轮询永久停止。
+        """
+        pending = getattr(self, '_system_theme_after_id', None)
+        if pending is not None:
+            try:
+                self.root.after_cancel(pending)
+            except Exception:
+                pass
+            self._system_theme_after_id = None
         try:
             if self.theme_mode == 'system':
-                self._apply_theme()
-                self.root.after(5000, self._poll_system_theme)
+                dark = bool(self._system_is_dark())
+                last = getattr(self, '_last_system_dark', None)
+                if last is None or (dark != last and self._apply_theme()):
+                    self._last_system_dark = dark
         except Exception:
             pass
+        finally:
+            self._schedule_system_theme_poll()
 
     def save_config(self):
         try:
@@ -1962,51 +2160,66 @@ class AutoClicker:
                 except Exception:
                     pass
     
+    def _save_basic_config(self):
+        self.config['interval_seconds'] = int(self.interval_var.get())
+        self.config['prevent_sleep'] = self.prevent_sleep_var.get()
+        self.config['mouse_follow_enabled'] = self.mouse_follow_var.get()
+        self.config['mouse_move_speed'] = float(self.mouse_speed_var.get())
+        self.config['mouse_move_only'] = self.mouse_move_only_var.get()
+
+    def _save_safety_config(self):
+        # P0 安全与体验参数持久化（CX-02 / CX-04 / CX-06）
+        if not hasattr(self, 'countdown_var'):
+            return
+        self.config['startup_countdown'] = int(self.countdown_var.get() or 0)
+        self.config['click_limit'] = int(self.click_limit_var.get() or 0)
+        self.config['duration_limit'] = int(self.duration_limit_var.get() or 0)
+        self.config['failsafe_enabled'] = self.failsafe_var.get()
+        self.config['target_window_keyword'] = self.target_window_var.get().strip()
+        self.config['close_to_tray'] = self.close_to_tray_var.get()
+
+    def _save_rhythm_config(self):
+        if not hasattr(self, 'use_cps_var'):
+            return
+        self.config['rhythm_mode'] = 'cps' if self.use_cps_var.get() else 'interval'
+        for key, var in (('cps_min', self.cps_min_var), ('cps_max', self.cps_max_var),
+                         ('duty_pct', self.duty_pct_var),
+                         ('double_click_gap_ms', self.double_gap_var)):
+            try:
+                self.config[key] = int(var.get() or 0)
+            except (ValueError, tk.TclError):
+                pass
+
+    def _save_schedule_config(self):
+        # FR-D01：定时计划输入一并持久化（非法值保留上一次有效配置）
+        if not hasattr(self, 'schedule_start_var'):
+            return
+        sched = dict(self.config.get('schedule') or {})
+        sched['enabled'] = self.schedule_enabled_var.get()
+        sched['start_at'] = self.schedule_start_var.get().strip()
+        try:
+            sched['stop_after_min'] = max(0, int(self.schedule_stop_var.get() or 0))
+        except ValueError:
+            pass
+        sched['weekdays'] = self._label_to_weekdays(self.schedule_days_var.get())
+        period_text = getattr(self, 'schedule_periods_var', None)
+        if period_text is not None:
+            try:
+                sched['periods'] = _engine_periods_from_text(
+                    period_text.get(), sched['weekdays'])
+            except ValueError:
+                pass
+        self.config['schedule'] = sched
+
     def save_config_if_running(self):
         """保存配置，如果程序正在运行则保存当前配置"""
         if getattr(self, '_config_ui_syncing', False):
             return
         try:
-            self.config['interval_seconds'] = int(self.interval_var.get())
-            self.config['prevent_sleep'] = self.prevent_sleep_var.get()
-            self.config['mouse_follow_enabled'] = self.mouse_follow_var.get()
-            self.config['mouse_move_speed'] = float(self.mouse_speed_var.get())
-            self.config['mouse_move_only'] = self.mouse_move_only_var.get()
-            # P0 安全与体验参数持久化（CX-02 / CX-04 / CX-06）
-            if hasattr(self, 'countdown_var'):
-                self.config['startup_countdown'] = int(self.countdown_var.get() or 0)
-                self.config['click_limit'] = int(self.click_limit_var.get() or 0)
-                self.config['duration_limit'] = int(self.duration_limit_var.get() or 0)
-                self.config['failsafe_enabled'] = self.failsafe_var.get()
-                self.config['target_window_keyword'] = self.target_window_var.get().strip()
-                self.config['close_to_tray'] = self.close_to_tray_var.get()
-            if hasattr(self, 'use_cps_var'):
-                self.config['rhythm_mode'] = 'cps' if self.use_cps_var.get() else 'interval'
-                for key, var in (('cps_min', self.cps_min_var), ('cps_max', self.cps_max_var),
-                                 ('duty_pct', self.duty_pct_var),
-                                 ('double_click_gap_ms', self.double_gap_var)):
-                    try:
-                        self.config[key] = int(var.get() or 0)
-                    except (ValueError, tk.TclError):
-                        pass
-            # FR-D01：定时计划输入一并持久化（非法值保留上一次有效配置）
-            if hasattr(self, 'schedule_start_var'):
-                sched = dict(self.config.get('schedule') or {})
-                sched['enabled'] = self.schedule_enabled_var.get()
-                sched['start_at'] = self.schedule_start_var.get().strip()
-                try:
-                    sched['stop_after_min'] = max(0, int(self.schedule_stop_var.get() or 0))
-                except ValueError:
-                    pass
-                sched['weekdays'] = self._label_to_weekdays(self.schedule_days_var.get())
-                period_text = getattr(self, 'schedule_periods_var', None)
-                if period_text is not None:
-                    try:
-                        sched['periods'] = _engine_periods_from_text(
-                            period_text.get(), sched['weekdays'])
-                    except ValueError:
-                        pass
-                self.config['schedule'] = sched
+            self._save_basic_config()
+            self._save_safety_config()
+            self._save_rhythm_config()
+            self._save_schedule_config()
             self.save_config()
         except Exception as e:
             print(MSG_SAVE_CONFIG_FAILED + str(e))
@@ -2052,7 +2265,7 @@ class AutoClicker:
         sched = self.config.get('schedule')
         if not isinstance(sched, dict):
             sched = {}
-        enabled, start, stop_min, days = self._schedule_settings()
+        _, start, stop_min, days = self._schedule_settings()
         fallback = {'start': start, 'stop_after_min': stop_min, 'weekdays': days}
         raw_periods = sched.get('periods')
         if raw_periods:
@@ -2065,6 +2278,42 @@ class AutoClicker:
     def _schedule_next_text(self, now=None):
         now = now or datetime.now()
         return _engine_schedule_next_period_text(now, self._schedule_periods())
+
+    def _schedule_retry_blocked(self, key, now):
+        # M5：失败后 30 秒内不再重试，避免每秒弹错误框；成功才提交 last_occurrence。
+        retry_key = getattr(self, '_schedule_retry_key', None)
+        retry_after = getattr(self, '_schedule_retry_after', None)
+        return retry_key == key and retry_after is not None and now < retry_after
+
+    def _schedule_trigger(self, occ, stop_min, key, now):
+        self.start_clicking(source='schedule')
+        if not self.is_running:
+            self._schedule_active_occurrence = None
+            self._schedule_active_end = None
+            self._schedule_retry_key = key
+            self._schedule_retry_after = now + timedelta(seconds=30)
+            self.log_message("定时计划触发失败：启动参数校验未通过，30 秒后重试")
+            self._schedule_noop_reason = 'schedule_start_failed'
+            return False
+        self._schedule_last_occurrence = key
+        self._schedule_active_occurrence = key
+        self._schedule_active_end = (
+            (occ + timedelta(minutes=stop_min)) if stop_min > 0 else None)
+        self._schedule_retry_key = None
+        self._schedule_retry_after = None
+        self.log_message("定时计划触发：%s 启动" % occ.strftime('%m-%d %H:%M'))
+        return True
+
+    def _schedule_stop_if_due(self, key, stop_min, now):
+        if self._schedule_active_occurrence != key:
+            return False
+        active_end = getattr(self, '_schedule_active_end', None)
+        if active_end is None or now < active_end:
+            return False
+        self._schedule_active_occurrence = None
+        self._schedule_active_end = None
+        self.stop_clicking(reason="定时计划运行 %d 分钟结束" % stop_min)
+        return True
 
     def _schedule_check(self, now=None, running=None):
         """执行一次定时判断。返回 started/stopped/noop，供探针断言。"""
@@ -2082,36 +2331,14 @@ class AutoClicker:
         key = occ.isoformat(timespec='minutes')
         grace_end = _engine_schedule_grace_end(occ, stop_min)
         result = 'noop'
-        if not running and now <= grace_end and key != self._schedule_last_occurrence:
-            # M5：失败后 30 秒内不再重试，避免每秒弹错误框；成功才提交 last_occurrence。
-            retry_key = getattr(self, '_schedule_retry_key', None)
-            retry_after = getattr(self, '_schedule_retry_after', None)
-            if retry_key == key and retry_after is not None and now < retry_after:
+        if (not running and now <= grace_end
+                and key != self._schedule_last_occurrence):
+            if self._schedule_retry_blocked(key, now):
                 return result
-            self.start_clicking(source='schedule')
-            if self.is_running:
-                self._schedule_last_occurrence = key
-                self._schedule_active_occurrence = key
-                self._schedule_active_end = (
-                    (occ + timedelta(minutes=stop_min)) if stop_min > 0 else None)
-                self._schedule_retry_key = None
-                self._schedule_retry_after = None
-                self.log_message("定时计划触发：%s 启动" % occ.strftime('%m-%d %H:%M'))
+            if self._schedule_trigger(occ, stop_min, key, now):
                 result = 'started'
-            else:
-                self._schedule_active_occurrence = None
-                self._schedule_active_end = None
-                self._schedule_retry_key = key
-                self._schedule_retry_after = now + timedelta(seconds=30)
-                self.log_message("定时计划触发失败：启动参数校验未通过，30 秒后重试")
-                self._schedule_noop_reason = 'schedule_start_failed'
-        if running and self._schedule_active_occurrence == key:
-            active_end = getattr(self, '_schedule_active_end', None)
-            if active_end is not None and now >= active_end:
-                self._schedule_active_occurrence = None
-                self._schedule_active_end = None
-                self.stop_clicking(reason="定时计划运行 %d 分钟结束" % stop_min)
-                result = 'stopped'
+        if running and self._schedule_stop_if_due(key, stop_min, now):
+            result = 'stopped'
         return result
 
     def _schedule_tick(self):
@@ -2132,6 +2359,44 @@ class AutoClicker:
             except Exception:
                 pass
 
+    def _read_schedule_form(self):
+        start = self._parse_schedule_start(self.schedule_start_var.get())
+        stop_min = int(self.schedule_stop_var.get() or 0)
+        if stop_min < 0 or stop_min > 1440:
+            raise ValueError('运行时长需为 0–1440 分钟')
+        days = self._label_to_weekdays(self.schedule_days_var.get())
+        period_text = ''
+        if getattr(self, 'schedule_periods_var', None) is not None:
+            period_text = self.schedule_periods_var.get().strip()
+        periods = _engine_periods_from_text(period_text, days) if period_text else []
+        if periods:
+            periods = _engine_validate_schedule_no_overlap(periods)
+            # M9：单时段也要同步 legacy 字段，避免 UI 与实际调度不一致
+            start = periods[0]['start']
+            stop_min = periods[0]['stop_after_min']
+        return {
+            'enabled': bool(self.schedule_enabled_var.get()),
+            'start_at': '%02d:%02d' % start,
+            'stop_after_min': stop_min,
+            'weekdays': days,
+            'periods': periods,
+        }
+
+    def _schedule_hint_text(self, sched):
+        if not sched['enabled']:
+            return "定时计划已关闭"
+        periods = sched['periods']
+        if periods:
+            plan_text = '；'.join('%02d:%02d-%s' % (
+                item['start'][0], item['start'][1],
+                item['stop_after_min'] if item['stop_after_min'] else '不限')
+                for item in periods)
+            return "定时计划已启用：多时段 %s，%s；下次 %s" % (
+                plan_text, self.schedule_days_var.get(), self._schedule_next_text())
+        return "定时计划已启用：%s 启动，运行 %s 分钟，%s；下次 %s" % (
+            sched['start_at'], sched['stop_after_min'] if sched['stop_after_min'] else '不限',
+            self.schedule_days_var.get(), self._schedule_next_text())
+
     def on_schedule_apply(self):
         entries = [entry for entry in (
             getattr(self, 'schedule_start_entry', None),
@@ -2144,46 +2409,14 @@ class AutoClicker:
                 pass
         self.clear_field_error()
         try:
-            start = self._parse_schedule_start(self.schedule_start_var.get())
-            stop_min = int(self.schedule_stop_var.get() or 0)
-            if stop_min < 0 or stop_min > 1440:
-                raise ValueError('运行时长需为 0–1440 分钟')
-            days = self._label_to_weekdays(self.schedule_days_var.get())
-            period_text = ''
-            if getattr(self, 'schedule_periods_var', None) is not None:
-                period_text = self.schedule_periods_var.get().strip()
-            periods = _engine_periods_from_text(period_text, days) if period_text else []
-            if periods:
-                periods = _engine_validate_schedule_no_overlap(periods)
-            if len(periods) >= 1:
-                # M9：单时段也要同步 legacy 字段，避免 UI 与实际调度不一致
-                start = periods[0]['start']
-                stop_min = periods[0]['stop_after_min']
-            sched = {'enabled': bool(self.schedule_enabled_var.get()),
-                     'start_at': '%02d:%02d' % start,
-                     'stop_after_min': stop_min, 'weekdays': days,
-                     'periods': periods}
+            sched = self._read_schedule_form()
             self.config['schedule'] = sched
             self._schedule_last_occurrence = None
             self._schedule_active_occurrence = None
             self.save_config()
-            if sched['enabled']:
-                if periods:
-                    plan_text = '；'.join('%02d:%02d-%s' % (
-                        item['start'][0], item['start'][1],
-                        item['stop_after_min'] if item['stop_after_min'] else '不限')
-                        for item in periods)
-                    text = "定时计划已启用：多时段 %s，%s；下次 %s" % (
-                        plan_text, self.schedule_days_var.get(), self._schedule_next_text())
-                else:
-                    text = "定时计划已启用：%s 启动，运行 %s 分钟，%s；下次 %s" % (
-                        sched['start_at'], stop_min if stop_min else '不限',
-                        self.schedule_days_var.get(), self._schedule_next_text())
-                self.schedule_hint_label.config(text=text)
-                self.log_message(text)
-            else:
-                self.schedule_hint_label.config(text="定时计划已关闭")
-                self.log_message("定时计划已关闭")
+            text = self._schedule_hint_text(sched)
+            self.schedule_hint_label.config(text=text)
+            self.log_message(text)
         except Exception as e:
             for entry in entries:
                 try:
@@ -2368,9 +2601,9 @@ class AutoClicker:
         try:
             from tkinter import filedialog
             path = filedialog.asksaveasfilename(
-                title="导出多点配置", defaultextension='.json',
+                title="导出多点配置", defaultextension=JSON_EXTENSION,
                 initialfile='AutoClicker-points.json',
-                filetypes=[("JSON 文件", JSON_FILE_PATTERN), ("所有文件", "*.*")])
+                filetypes=[(MSG_JSON_FILE, JSON_FILE_PATTERN), ("所有文件", "*.*")])
             if not path:
                 return
             _multi_point.export_file(path, self.config.get('multi_points', []))
@@ -2383,13 +2616,13 @@ class AutoClicker:
         try:
             from tkinter import filedialog
             path = filedialog.askopenfilename(
-                title="导入多点配置",
-                filetypes=[("JSON 文件", JSON_FILE_PATTERN), ("所有文件", "*.*")])
+                title=MSG_IMPORT_MULTI_POINT,
+                filetypes=[(MSG_JSON_FILE, JSON_FILE_PATTERN), ("所有文件", "*.*")])
             if not path:
                 return
             points = _multi_point.import_file(path)
             if self.config.get('multi_points') and not messagebox.askyesno(
-                    "导入多点配置", "导入将替换当前 %d 个点位，是否继续？"
+                    MSG_IMPORT_MULTI_POINT, "导入将替换当前 %d 个点位，是否继续？"
                     % len(self.config.get('multi_points', []))):
                 return
             self.config['multi_points'] = points
@@ -2402,7 +2635,7 @@ class AutoClicker:
             self._refresh_multi_point_listbox()
             self.log_message("已导入多点配置：%d 个点位（%s）" % (len(points), path))
         except Exception as exc:
-            messagebox.showerror("导入多点配置", "导入失败：" + str(exc))
+            messagebox.showerror(MSG_IMPORT_MULTI_POINT, "导入失败：" + str(exc))
 
     def _add_point(self, x, y):
         try:
@@ -2577,63 +2810,64 @@ class AutoClicker:
         elif os.path.exists(desk):
             os.remove(desk)
 
+    @staticmethod
+    def _autostart_status_payload(enabled, registered, path, error=''):
+        return {
+            'supported': True, 'enabled': enabled,
+            'registered': registered, 'path': path,
+            'path_exists': (os.path.exists(path) if path else None),
+            'error': error,
+        }
+
+    @staticmethod
+    def _autostart_path_from_command(command):
+        command = str(command or '').strip()
+        if command.startswith('"'):
+            return command[1:].split('"', 1)[0]
+        return command.split(' ', 1)[0].strip('"')
+
+    def _autostart_status_windows(self, enabled):
+        try:
+            import winreg
+            key = winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER,
+                r"Software\Microsoft\Windows\CurrentVersion\Run",
+                0, winreg.KEY_READ | winreg.KEY_SET_VALUE)
+            try:
+                raw, _ = winreg.QueryValueEx(key, "AutoClicker")
+                registered = True
+            except FileNotFoundError:
+                raw, registered = '', False
+            finally:
+                winreg.CloseKey(key)
+            path = self._autostart_path_from_command(raw)
+            return self._autostart_status_payload(enabled, registered, path)
+        except Exception as e:
+            return self._autostart_status_payload(enabled, False, '', str(e))
+
+    def _autostart_status_linux(self, enabled):
+        desk = os.path.expanduser("~/.config/autostart/autoclicker.desktop")
+        registered = os.path.isfile(desk)
+        path = ''
+        if registered:
+            try:
+                with open(desk, 'r', encoding='utf-8', errors='replace') as fh:
+                    for line in fh:
+                        if line.startswith('Exec='):
+                            path = self._autostart_path_from_command(
+                                line.split('=', 1)[1].strip())
+                            break
+            except OSError:
+                pass
+        return self._autostart_status_payload(enabled, registered, path)
+
     def get_autostart_status(self):
         """FR-03：读取系统自启项真实状态，供诊断中心判定。"""
         enabled = bool(self.config.get('autostart', False))
         if IS_WINDOWS:
-            try:
-                import winreg
-                key = winreg.OpenKey(
-                    winreg.HKEY_CURRENT_USER,
-                    r"Software\Microsoft\Windows\CurrentVersion\Run",
-                    0, winreg.KEY_READ | winreg.KEY_SET_VALUE)
-                try:
-                    raw, _ = winreg.QueryValueEx(key, "AutoClicker")
-                    registered = True
-                except FileNotFoundError:
-                    raw, registered = '', False
-                finally:
-                    winreg.CloseKey(key)
-                raw_cmd = str(raw or '').strip()
-                if raw_cmd.startswith('"'):
-                    path = raw_cmd[1:].split('"', 1)[0]
-                else:
-                    path = raw_cmd.split(' ', 1)[0].strip('"')
-                return {
-                    'supported': True, 'enabled': enabled,
-                    'registered': registered, 'path': path,
-                    'path_exists': (os.path.exists(path) if path else None),
-                    'error': '',
-                }
-            except Exception as e:
-                return {
-                    'supported': True, 'enabled': enabled,
-                    'registered': False, 'path': '',
-                    'path_exists': None, 'error': str(e),
-                }
+            return self._autostart_status_windows(enabled)
         if IS_LINUX:
-            desk = os.path.expanduser("~/.config/autostart/autoclicker.desktop")
-            registered = os.path.isfile(desk)
-            path = ''
-            if registered:
-                try:
-                    with open(desk, 'r', encoding='utf-8', errors='replace') as fh:
-                        for line in fh:
-                            if line.startswith('Exec='):
-                                cmd = line.split('=', 1)[1].strip()
-                                if cmd.startswith('"'):
-                                    path = cmd[1:].split('"', 1)[0]
-                                else:
-                                    path = cmd.split(' ', 1)[0]
-                                break
-                except OSError:
-                    pass
-            return {
-                'supported': True, 'enabled': enabled,
-                'registered': registered, 'path': path,
-                'path_exists': (os.path.exists(path) if path else None),
-                'error': '',
-            }
+            return self._autostart_status_linux(enabled)
         return {
             'supported': False, 'enabled': enabled,
             'registered': False, 'path': '', 'path_exists': None, 'error': '',
@@ -2688,7 +2922,7 @@ class AutoClicker:
             "AutoClicker %s" % get_version_text(),
             "Python %d.%d.%d" % sys.version_info[:3],
             "配置: " + self.config_file,
-            "日志: " + getattr(self, 'log_dir', os.path.expanduser('~/.auto_clicker_logs')),
+            "日志: " + getattr(self, 'log_dir', os.path.expanduser(AUTO_CLICKER_LOG_DIR)),
         ))
         try:
             self.root.clipboard_clear()
@@ -2710,9 +2944,9 @@ class AutoClicker:
         """从 UI/平台层采集诊断事实；不在报告里放大段原始配置。"""
         home = os.path.expanduser("~")
         username = os.path.basename(os.path.normpath(home))
-        log_dir = getattr(self, 'log_dir', os.path.expanduser("~/.auto_clicker_logs"))
+        log_dir = getattr(self, 'log_dir', os.path.expanduser(AUTO_CLICKER_LOG_DIR))
         diag_dir = getattr(self, 'diagnostics_dir',
-                           os.path.expanduser("~/.auto_clicker_diagnostics"))
+                           os.path.expanduser(AUTO_CLICKER_DIAGNOSTICS_DIR))
         frozen = bool(getattr(sys, 'frozen', False))
         icon_path = None
         try:
@@ -2763,7 +2997,7 @@ class AutoClicker:
 
     def _set_diag_card(self, report):
         overall = report.get('overall', _diagnostics.STATUS_WARN)
-        self.diag_status_var.set("总体状态：%s" % report.get('overall_label', '需关注'))
+        self.diag_status_var.set(MSG_TOTAL_STATUS % report.get('overall_label', '需关注'))
         color_key = {
             _diagnostics.STATUS_OK: 'success',
             _diagnostics.STATUS_WARN: 'warning',
@@ -2829,7 +3063,7 @@ class AutoClicker:
             if notes:
                 text.insert(tk.END, notes + "\n")
             text.configure(state=tk.DISABLED)
-            self._diag_window_status_var.set("总体状态：%s" % report.get('overall_label', ''))
+            self._diag_window_status_var.set(MSG_TOTAL_STATUS % report.get('overall_label', ''))
         except Exception as e:
             self.log_message("渲染诊断窗口失败: " + str(e))
 
@@ -2859,7 +3093,7 @@ class AutoClicker:
         tk.Label(win, text="诊断中心", bg=pal['bg'], fg=pal['text'],
                  font=('微软雅黑', 14, 'bold')).pack(anchor=tk.W, padx=18, pady=(14, 2))
         self._diag_window_status_var = tk.StringVar(
-            value="总体状态：%s" % ((report or {}).get('overall_label', '')))
+            value=MSG_TOTAL_STATUS % ((report or {}).get('overall_label', '')))
         tk.Label(win, textvariable=self._diag_window_status_var,
                  bg=pal['bg'], fg=pal['text'],
                  font=('微软雅黑', 10, 'bold')).pack(anchor=tk.W, padx=18)
@@ -2885,7 +3119,7 @@ class AutoClicker:
                    command=self.open_diagnostics_dir).pack(side=tk.LEFT, padx=(0, 6))
         ttk.Button(btns, text="关闭", command=self._close_diagnostics_window).pack(
             side=tk.RIGHT)
-        win.bind('<Escape>', lambda e: self._close_diagnostics_window())
+        win.bind(EVENT_ESCAPE, lambda e: self._close_diagnostics_window())
         if report:
             self._render_diagnostics_window(report)
 
@@ -2905,9 +3139,9 @@ class AutoClicker:
         if not report:
             raise RuntimeError("诊断采集失败，未生成诊断包")
         diag_dir = getattr(self, 'diagnostics_dir',
-                           os.path.expanduser("~/.auto_clicker_diagnostics"))
+                           os.path.expanduser(AUTO_CLICKER_DIAGNOSTICS_DIR))
         path = _diagnostics.package_path(diag_dir)
-        log_dir = getattr(self, 'log_dir', os.path.expanduser("~/.auto_clicker_logs"))
+        log_dir = getattr(self, 'log_dir', os.path.expanduser(AUTO_CLICKER_LOG_DIR))
         home = os.path.expanduser("~")
         username = os.path.basename(os.path.normpath(home))
         tails = {
@@ -2947,7 +3181,7 @@ class AutoClicker:
     def open_diagnostics_dir(self):
         try:
             d = getattr(self, 'diagnostics_dir',
-                        os.path.expanduser("~/.auto_clicker_diagnostics"))
+                        os.path.expanduser(AUTO_CLICKER_DIAGNOSTICS_DIR))
             os.makedirs(d, exist_ok=True)
             if IS_WINDOWS:
                 os.startfile(d)
@@ -2962,7 +3196,7 @@ class AutoClicker:
     def open_log_dir(self):
         """CX-10：打开日志目录"""
         try:
-            d = getattr(self, 'log_dir', os.path.expanduser("~/.auto_clicker_logs"))
+            d = getattr(self, 'log_dir', os.path.expanduser(AUTO_CLICKER_LOG_DIR))
             if not os.path.isdir(d):
                 os.makedirs(d, exist_ok=True)
             if IS_WINDOWS:
@@ -3352,7 +3586,7 @@ class AutoClicker:
                 h = win.winfo_height()
                 x = self.root.winfo_rootx() + max(0, (self.root.winfo_width() - w) // 2)
                 y = self.root.winfo_rooty() + max(0, (self.root.winfo_height() - h) // 2)
-                win.geometry("+%d+%d" % (x, y))
+                win.geometry(GEOMETRY_OFFSET % (x, y))
                 win.grab_set()
             win.focus_force()
         except Exception:
@@ -3448,16 +3682,16 @@ class AutoClicker:
 
         win.protocol("WM_DELETE_WINDOW",
                      lambda: self._finish_start_confirmation(False))
-        win.bind('<Escape>', lambda _e: self._finish_start_confirmation(False))
-        win.bind('<Return>', lambda _e: self._finish_start_confirmation(True))
+        win.bind(EVENT_ESCAPE, lambda _e: self._finish_start_confirmation(False))
+        win.bind(EVENT_RETURN, lambda _e: self._finish_start_confirmation(True))
         win.update_idletasks()
         if self.root.winfo_viewable():
             x = self.root.winfo_rootx() + max(0, (self.root.winfo_width() - win.winfo_width()) // 2)
             y = self.root.winfo_rooty() + max(0, (self.root.winfo_height() - win.winfo_height()) // 2)
-            win.geometry("+%d+%d" % (x, y))
+            win.geometry(GEOMETRY_OFFSET % (x, y))
             win.grab_set()
         else:
-            win.geometry("+%d+%d" % (
+            win.geometry(GEOMETRY_OFFSET % (
                 max(0, (win.winfo_screenwidth() - win.winfo_width()) // 2),
                 max(0, (win.winfo_screenheight() - win.winfo_height()) // 3)))
         win.lift()
@@ -3528,15 +3762,15 @@ class AutoClicker:
         ttk.Button(btns, text="关闭", command=self._close_end_summary).pack(
             side=tk.RIGHT)
         win.protocol("WM_DELETE_WINDOW", self._close_end_summary)
-        win.bind('<Escape>', lambda _e: self._close_end_summary())
+        win.bind(EVENT_ESCAPE, lambda _e: self._close_end_summary())
         win.update_idletasks()
         if self.root.winfo_viewable():
             x = self.root.winfo_rootx() + max(0, (self.root.winfo_width() - win.winfo_width()) // 2)
             y = self.root.winfo_rooty() + max(0, (self.root.winfo_height() - win.winfo_height()) // 2)
-            win.geometry("+%d+%d" % (x, y))
+            win.geometry(GEOMETRY_OFFSET % (x, y))
             win.grab_set()
         else:
-            win.geometry("+%d+%d" % (
+            win.geometry(GEOMETRY_OFFSET % (
                 max(0, (win.winfo_screenwidth() - win.winfo_width()) // 2),
                 max(0, (win.winfo_screenheight() - win.winfo_height()) // 3)))
         win.lift()
@@ -3565,17 +3799,17 @@ class AutoClicker:
         try:
             stamp = str(stats.get('timestamp', '')).replace(':', '-').replace('T', '-')
             if fmt in ('json', 'csv'):
-                types = [("JSON", "*.json")] if fmt == 'json' else [("CSV", "*.csv")]
+                types = [("JSON", JSON_FILE_PATTERN)] if fmt == 'json' else [("CSV", CSV_FILE_PATTERN)]
                 path = filedialog.asksaveasfilename(
                     defaultextension='.' + fmt, filetypes=types,
                     initialfile='AutoClicker-run-%s.%s' % (stamp, fmt),
-                    title="导出运行统计")
+                    title=MSG_EXPORT_RUN_STATS)
             else:
                 path = filedialog.asksaveasfilename(
-                    defaultextension=".json",
-                    filetypes=[("JSON", JSON_FILE_PATTERN), ("CSV", "*.csv")],
+                    defaultextension=JSON_EXTENSION,
+                    filetypes=[("JSON", JSON_FILE_PATTERN), ("CSV", CSV_FILE_PATTERN)],
                     initialfile='AutoClicker-run-%s.json' % stamp,
-                    title="导出运行统计")
+                    title=MSG_EXPORT_RUN_STATS)
             if not path:
                 return
             out_fmt = fmt or ('csv' if path.lower().endswith('.csv') else 'json')
@@ -3733,7 +3967,7 @@ class AutoClicker:
     def profile_export(self):
         try:
             from tkinter import filedialog
-            path = filedialog.asksaveasfilename(defaultextension=".json",
+            path = filedialog.asksaveasfilename(defaultextension=JSON_EXTENSION,
                                                filetypes=[("JSON", JSON_FILE_PATTERN)],
                                                title="导出配置方案")
             if not path:
@@ -4179,7 +4413,7 @@ class AutoClicker:
         self.mode_combo.set(display_value)
         self.mode_var.set(current_mode)
         
-        self.mode_combo.bind('<<ComboboxSelected>>', self.on_mode_change)
+        self.mode_combo.bind(EVENT_COMBOBOX_SELECTED, self.on_mode_change)
         
         # 点击区域配置
         area_container = ttk.Frame(left_card)
@@ -4406,7 +4640,7 @@ class AutoClicker:
             p1_card, height=84, bg=self._color('surface'),
             highlightthickness=0, relief=tk.FLAT)
         self.mp_preview_canvas.pack(fill=tk.X, pady=(0, 4))
-        self.mp_preview_canvas.bind('<Configure>', self._on_mp_canvas_resize)
+        self.mp_preview_canvas.bind(EVENT_CONFIGURE, self._on_mp_canvas_resize)
         self.root.after(50, self._draw_multi_point_preview)
         mp_btn = ttk.Frame(p1_card)
         mp_btn.pack(fill=tk.X)
@@ -4498,7 +4732,7 @@ class AutoClicker:
         ttk.Checkbutton(sys_row, text="开机自动启动", variable=self.autostart_var,
                         command=self.on_autostart_changed).pack(side=tk.LEFT)
         ttk.Button(sys_row, text="打开日志目录", command=self.open_log_dir).pack(side=tk.LEFT, padx=(10, 0))
-        ttk.Button(sys_row, text="导出运行统计", command=self.export_run_stats).pack(side=tk.LEFT, padx=(10, 0))
+        ttk.Button(sys_row, text=MSG_EXPORT_RUN_STATS, command=self.export_run_stats).pack(side=tk.LEFT, padx=(10, 0))
 
         # ==================== 记录：最近运行历史（T06155） ====================
         self.records_top = ttk.Frame(self.records_page)
@@ -4532,7 +4766,7 @@ class AutoClicker:
             self.history_card, height=96, bg=self._color('surface'),
             highlightthickness=0, relief=tk.FLAT)
         self.history_canvas.pack(fill=tk.X, pady=(6, 0))
-        self.history_canvas.bind('<Configure>', self._on_history_canvas_resize)
+        self.history_canvas.bind(EVENT_CONFIGURE, self._on_history_canvas_resize)
         self.history_empty_label = ttk.Label(
             self.history_card, text="完成一次运行后，这里显示成功率与时长趋势。",
             font=('微软雅黑', 8), foreground=self._color('muted'),
@@ -4581,7 +4815,7 @@ class AutoClicker:
         self.macro_combo = ttk.Combobox(
             macro_play_row, state='readonly', width=23, values=[])
         self.macro_combo.pack(side=tk.LEFT, padx=(4, 4))
-        self.macro_combo.bind('<<ComboboxSelected>>',
+        self.macro_combo.bind(EVENT_COMBOBOX_SELECTED,
                               lambda event: self.on_macro_selected())
         ttk.Button(macro_play_row, text="刷新", width=5,
                    command=self.refresh_macro_list).pack(side=tk.LEFT, padx=(0, 6))
@@ -4668,7 +4902,7 @@ class AutoClicker:
         self.macro_preview.pack(fill=tk.X)
 
         # T06164：记录页按实际内容宽响应式布局；窗口缩放后防抖重排。
-        self.records_top.bind('<Configure>', self._on_records_resize)
+        self.records_top.bind(EVENT_CONFIGURE, self._on_records_resize)
         self.root.after(0, self._layout_records_page)
 
         # ==================== 日志区域 ====================
@@ -4685,7 +4919,7 @@ class AutoClicker:
         self.log_filter_entry = ttk.Entry(log_toolbar, textvariable=self.log_filter_var,
                                          width=16, font=('微软雅黑', 9))
         self.log_filter_entry.pack(side=tk.LEFT, padx=(2, 4))
-        self.log_filter_entry.bind('<Return>', lambda e: self.filter_log())
+        self.log_filter_entry.bind(EVENT_RETURN, lambda e: self.filter_log())
         ttk.Button(log_toolbar, text="过滤", command=self.filter_log, width=6).pack(side=tk.LEFT, padx=(0, 4))
         ttk.Button(log_toolbar, text="复制", command=self.copy_log, width=6).pack(side=tk.LEFT, padx=(0, 4))
         ttk.Button(log_toolbar, text="清空", command=self.clear_log, width=6).pack(side=tk.LEFT)
@@ -4722,7 +4956,7 @@ class AutoClicker:
                                         values=list(self._theme_name_map.keys()),
                                         state='readonly', width=18)
         self.theme_combo.pack(side=tk.LEFT, padx=(0, 6))
-        self.theme_combo.bind('<<ComboboxSelected>>', self.on_theme_change_ui)
+        self.theme_combo.bind(EVENT_COMBOBOX_SELECTED, self.on_theme_change_ui)
         ttk.Button(theme_row, text="导入主题", command=self.import_user_theme,
                    width=9).pack(side=tk.LEFT)
         accent_row = ttk.Frame(theme_card)
@@ -4799,7 +5033,7 @@ class AutoClicker:
             ("Python", "%d.%d.%d" % sys.version_info[:3]),
             ("配置文件", self._compact_path(self.config_file)),
             ("日志目录", self._compact_path(
-                getattr(self, 'log_dir', os.path.expanduser('~/.auto_clicker_logs')))),
+                getattr(self, 'log_dir', os.path.expanduser(AUTO_CLICKER_LOG_DIR)))),
             ("许可证", "MIT License"),
         )
         for idx, (name, value) in enumerate(rows):
@@ -4851,6 +5085,55 @@ class AutoClicker:
     def setup_hotkeys(self):
         self._register_hotkeys()
 
+    @staticmethod
+    def _remove_hotkeys(kb, keys):
+        for key in keys:
+            try:
+                kb.remove_hotkey(key)
+            except Exception:
+                pass
+
+    def _macro_hotkey_config(self):
+        # M11：宏热键配置损坏时只跳过宏，不能拖垮 Esc/F6/F8 的注册。
+        raw = self.config.get('macro_hotkeys')
+        if isinstance(raw, dict):
+            return raw, []
+        return {}, ['macro_hotkeys 配置损坏（应为对象）']
+
+    def _register_core_hotkeys(self, kb, start_k, emer_k):
+        kb.add_hotkey(start_k, lambda: self._hotkey_queue.put('toggle'))
+        self._hk_keys.append(start_k)
+        kb.add_hotkey(emer_k, lambda: self._hotkey_queue.put('emergency'))
+        self._hk_keys.append(emer_k)
+        # M12：emer_k 本身就是 esc 时不再重复注册固定 Esc
+        if emer_k.lower() != 'esc':
+            kb.add_hotkey('esc', lambda: self._hotkey_queue.put('emergency'))
+            self._hk_keys.append('esc')
+        return {start_k.lower(), emer_k.lower(), 'esc'}
+
+    def _register_macro_hotkeys(self, kb, raw_macro_hotkeys, reserved):
+        macro_keys = []
+        macro_errors = []
+        for path, key in raw_macro_hotkeys.items():
+            try:
+                normalized = str(key or '').strip().lower()
+                if not normalized:
+                    continue
+                if normalized in reserved:
+                    macro_errors.append("%s 与启动/急停热键冲突" % normalized)
+                    continue
+                if not os.path.isfile(path):
+                    macro_errors.append("宏文件不存在：%s" % os.path.basename(path))
+                    continue
+                kb.add_hotkey(
+                    normalized,
+                    lambda p=path: self._hotkey_queue.put(('macro', p)))
+                self._hk_keys.append(normalized)
+                macro_keys.append(normalized)
+            except Exception as exc:
+                macro_errors.append("%s：%s" % (str(key), exc))
+        return macro_keys, macro_errors
+
     def _register_hotkeys(self):
         """CX-08：按配置注册热键，支持自定义与冲突规避（Esc 始终为紧急停止）
 
@@ -4872,47 +5155,13 @@ class AutoClicker:
         if not hasattr(self, '_hotkey_queue'):
             self._hotkey_queue = queue.Queue()
         # 清除旧热键，避免重复注册
-        for k in getattr(self, '_hk_keys', []):
-            try:
-                kb.remove_hotkey(k)
-            except Exception:
-                pass
+        self._remove_hotkeys(kb, getattr(self, '_hk_keys', []))
         self._hk_keys = []
-        macro_keys = []
-        macro_errors = []
-        # M11：宏热键配置损坏时只跳过宏，不能拖垮 Esc/F6/F8 的注册。
-        raw_macro_hotkeys = self.config.get('macro_hotkeys')
-        if not isinstance(raw_macro_hotkeys, dict):
-            macro_errors.append('macro_hotkeys 配置损坏（应为对象）')
-            raw_macro_hotkeys = {}
+        raw_macro_hotkeys, macro_errors = self._macro_hotkey_config()
         try:
-            kb.add_hotkey(start_k, lambda: self._hotkey_queue.put('toggle'))
-            self._hk_keys.append(start_k)
-            kb.add_hotkey(emer_k, lambda: self._hotkey_queue.put('emergency'))
-            self._hk_keys.append(emer_k)
-            # M12：emer_k 本身就是 esc 时不再重复注册固定 Esc
-            if emer_k.lower() != 'esc':
-                kb.add_hotkey('esc', lambda: self._hotkey_queue.put('emergency'))
-                self._hk_keys.append('esc')
-            reserved = {start_k.lower(), emer_k.lower(), 'esc'}
-            for path, key in raw_macro_hotkeys.items():
-                try:
-                    normalized = str(key or '').strip().lower()
-                    if not normalized:
-                        continue
-                    if normalized in reserved:
-                        macro_errors.append("%s 与启动/急停热键冲突" % normalized)
-                        continue
-                    if not os.path.isfile(path):
-                        macro_errors.append("宏文件不存在：%s" % os.path.basename(path))
-                        continue
-                    kb.add_hotkey(
-                        normalized,
-                        lambda p=path: self._hotkey_queue.put(('macro', p)))
-                    self._hk_keys.append(normalized)
-                    macro_keys.append(normalized)
-                except Exception as exc:
-                    macro_errors.append("%s：%s" % (str(key), exc))
+            reserved = self._register_core_hotkeys(kb, start_k, emer_k)
+            macro_keys, macro_errors = self._register_macro_hotkeys(
+                kb, raw_macro_hotkeys, reserved)
             self._hotkey_state = {
                 'available': True, 'registered': True,
                 'keys': [start_k, emer_k] + (
@@ -4927,11 +5176,7 @@ class AutoClicker:
                 print("部分宏热键未注册：" + "；".join(macro_errors))
         except Exception as e:
             # 部分注册成功时必须回收，避免半注册状态让 F6 或 F8 失效
-            for k in list(self._hk_keys):
-                try:
-                    kb.remove_hotkey(k)
-                except Exception:
-                    pass
+            self._remove_hotkeys(kb, self._hk_keys)
             self._hk_keys = []
             self._hotkey_state = {
                 'available': True, 'registered': False, 'keys': [],
@@ -4991,7 +5236,7 @@ class AutoClicker:
             self.show_operation_message(error_msg, level='fatal')
 
     def _on_region_selected(self, region):
-        """区域选择回调：None=取消（原配置不变）；否则回填并持久化。"""
+        """区域选择回调：None 表示取消（原配置不变）；否则回填并持久化。"""
         self._region_selector = None
         if region is None:
             self.log_message("取区域：已取消，原区域保持不变")
@@ -5470,6 +5715,30 @@ class AutoClicker:
         except Exception as e:
             self.log_message(f"鼠标跟随失败: {e}")
 
+    def _fallback_pyautogui_click(self, x, y, gap):
+        ok = bool(_pyautogui_click(
+            x, y, self.click_button,
+            gap if self.click_button == 'double' else None))
+        if ok:
+            self.log_message(f"使用pyautogui在位置 ({x}, {y}) 执行点击")
+        else:
+            self.log_message(f"点击失败且 pyautogui 不可用: ({x}, {y})")
+        return ok
+
+    def _record_click_result(self, ok):
+        self.click_count += 1
+        if ok:
+            self.success_count += 1
+            self._consecutive_click_failures = 0
+            return
+        self.fail_count += 1
+        failures = getattr(self, '_consecutive_click_failures', 0) + 1
+        self._consecutive_click_failures = failures
+        if (failures >= 3 and self.success_count == 0
+                and not getattr(self, '_last_abnormal_reason', '')):
+            self._ui(self._mark_run_abnormal,
+                     "连续 3 次点击失败，请检查输入后端或权限")
+
     def _click_once_at(self, x, y, hold_ms=None):
         """执行一次点击（或仅移动），并刷新计数显示。"""
         if getattr(self, 'mouse_move_only_cache', False):
@@ -5488,24 +5757,8 @@ class AutoClicker:
         if ok:
             self.log_message(f"在位置 ({x}, {y}) 执行点击[按键={self.click_button}]")
         else:
-            final_ok = bool(_pyautogui_click(x, y, self.click_button,
-                                             gap if self.click_button == 'double' else None))
-            if final_ok:
-                self.log_message(f"使用pyautogui在位置 ({x}, {y}) 执行点击")
-            else:
-                self.log_message(f"点击失败且 pyautogui 不可用: ({x}, {y})")
-        self.click_count += 1
-        if final_ok:
-            self.success_count += 1
-            self._consecutive_click_failures = 0
-        else:
-            self.fail_count += 1
-            failures = getattr(self, '_consecutive_click_failures', 0) + 1
-            self._consecutive_click_failures = failures
-            if (failures >= 3 and self.success_count == 0
-                    and not getattr(self, '_last_abnormal_reason', '')):
-                self._ui(self._mark_run_abnormal,
-                         "连续 3 次点击失败，请检查输入后端或权限")
+            final_ok = self._fallback_pyautogui_click(x, y, gap)
+        self._record_click_result(final_ok)
         self._ui(self.click_count_label.config, text=str(self.click_count))
         self._ui(self._set_sb_counts)
         return final_ok
@@ -5562,22 +5815,23 @@ class AutoClicker:
             time.sleep(0.2)
         return False
 
-    def _wait_exact(self, seconds):
-        """高精度等待：≤50ms 纯自旋，避免 Windows 定时器粒度把 20ms 拖成 60ms+。"""
-        if seconds <= 0:
-            return self._run_active()
-        deadline = time.perf_counter() + seconds
-        if seconds <= 0.05:
-            while self._run_active():
-                if self._interval_change_event.is_set():
-                    self._interval_change_event.clear()
-                    return True
-                if time.perf_counter() >= deadline:
-                    break
-            return self._run_active()
+    def _interval_changed(self):
+        if not self._interval_change_event.is_set():
+            return False
+        self._interval_change_event.clear()
+        return True
+
+    def _spin_until(self, deadline):
         while self._run_active():
-            if self._interval_change_event.is_set():
-                self._interval_change_event.clear()
+            if self._interval_changed():
+                return True
+            if time.perf_counter() >= deadline:
+                break
+        return self._run_active()
+
+    def _sleep_until(self, deadline):
+        while self._run_active():
+            if self._interval_changed():
                 return True
             remain = deadline - time.perf_counter()
             if remain <= 0:
@@ -5587,6 +5841,82 @@ class AutoClicker:
             else:
                 time.sleep(0.0002)
         return self._run_active()
+
+    def _wait_exact(self, seconds):
+        """高精度等待：≤50ms 纯自旋，避免 Windows 定时器粒度把 20ms 拖成 60ms+。"""
+        if seconds <= 0:
+            return self._run_active()
+        deadline = time.perf_counter() + seconds
+        if seconds <= 0.05:
+            return self._spin_until(deadline)
+        return self._sleep_until(deadline)
+
+    def _click_base_interval(self):
+        base = self._effective_interval_seconds()
+        if getattr(self, 'rhythm_mode', 'interval') == 'cps':
+            base = _engine_cps_interval_seconds(
+                getattr(self, 'cps_min_cache', 10),
+                getattr(self, 'cps_max_cache', 50),
+                _RANDOM)
+        if getattr(self, 'prevent_sleep_cache', False):
+            self.prevent_system_sleep()
+        return base
+
+    def _wait_click_interval(self, base, last_click_at, lead_est):
+        """等待一个间隔；返回 (scheduled_target, lead_est, 是否继续运行)。"""
+        if base <= 0.05 and last_click_at is not None:
+            scheduled_target = last_click_at + self._jittered_wait(base) - lead_est
+            if not self._wait_exact(scheduled_target - time.perf_counter()):
+                return None, lead_est, False
+            return scheduled_target, lead_est, True
+        if not self._wait_interval(base):
+            return None, lead_est, False
+        return None, lead_est, True
+
+    def _click_loop_failsafe(self, failsafe_base):
+        if (self.failsafe_enabled and self._run_active()
+                and self._failsafe_armed
+                and self._failsafe_triggered(failsafe_base)):
+            self.stop_clicking(reason="鼠标位移触发安全停止 (failsafe)")
+            return True
+        return False
+
+    def _perform_click(self, points, point_idx, base, scheduled_target, lead_est):
+        x, y, point_idx = self._next_click_point(points, point_idx)
+        self._move_before_click(x, y)
+        click_at = time.perf_counter()
+        hold_override = None
+        if getattr(self, 'duty_pct_cache', 0):
+            hold_override = _engine_duty_hold_ms(base, self.duty_pct_cache)
+        self._click_once_at(x, y, hold_ms=hold_override)
+        # T05824：程序自身移动/点击完成后刷新基线，仅捕获用户之后的位移
+        if self.failsafe_enabled:
+            self._failsafe_base = get_cursor_pos()
+            self._failsafe_armed = True
+        if scheduled_target is not None:
+            excess = click_at - scheduled_target
+            lead_est = 0.7 * lead_est + 0.3 * max(0.0, min(excess, base))
+        return point_idx, click_at, lead_est
+
+    def _click_loop_wait(self, last_click_at, lead_est):
+        """等待下一个点击周期；返回 (base, last, lead, failsafe_base, target, action)。"""
+        gate = getattr(self, '_pause_gate', None)
+        if gate is not None and gate.paused():
+            if not gate.wait_until_resumed(lambda: self._run_active()):
+                return None, last_click_at, lead_est, None, None, 'break'
+            last_click_at = time.perf_counter()
+        base = self._click_base_interval()
+        failsafe_base = (getattr(self, '_failsafe_base', None)
+                         if getattr(self, '_failsafe_armed', False) else None)
+        scheduled_target, lead_est, keep_running = self._wait_click_interval(
+            base, last_click_at, lead_est)
+        if not keep_running:
+            return base, last_click_at, lead_est, failsafe_base, scheduled_target, 'break'
+        gate = getattr(self, '_pause_gate', None)
+        if gate is not None and gate.paused():
+            return (base, time.perf_counter(), lead_est, failsafe_base,
+                    scheduled_target, 'continue')
+        return base, last_click_at, lead_est, failsafe_base, scheduled_target, 'ok'
 
     def click_loop(self, run_id=None):
         if run_id is not None:
@@ -5598,72 +5928,24 @@ class AutoClicker:
         lead_est = 0.001  # 等待结束到点击动作之间的预估开销，按实测自适应
         while self._run_active():
             try:
-                # T06150：暂停闸门；继续后从下一周期重新计时，不补点
-                gate = getattr(self, '_pause_gate', None)
-                if gate is not None and gate.paused():
-                    if not gate.wait_until_resumed(lambda: self._run_active()):
-                        break
-                    last_click_at = time.perf_counter()
-                base = self._effective_interval_seconds()
-                if getattr(self, 'rhythm_mode', 'interval') == 'cps':
-                    base = _engine_cps_interval_seconds(
-                        getattr(self, 'cps_min_cache', 10),
-                        getattr(self, 'cps_max_cache', 50),
-                        _RANDOM)
-                if getattr(self, 'prevent_sleep_cache', False):
-                    self.prevent_system_sleep()
-
-                # 安全：鼠标位移 failsafe 基线（CX-01 / T05824）
-                failsafe_base = (getattr(self, '_failsafe_base', None)
-                                 if getattr(self, '_failsafe_armed', False) else None)
-
-                # 等待一个间隔（含随机抖动），期间可响应停止（CX-07）
-                # 短间隔按“上次点击时刻 + 间隔”排程，补偿点击/校验开销，避免累积漂移。
-                scheduled_target = None
-                if base <= 0.05 and last_click_at is not None:
-                    scheduled_target = last_click_at + self._jittered_wait(base) - lead_est
-                    if not self._wait_exact(scheduled_target - time.perf_counter()):
-                        break
-                else:
-                    if not self._wait_interval(base):
-                        break
-
-                # 等待期间进入暂停：不执行本次点击，回到循环顶部等待恢复
-                gate = getattr(self, '_pause_gate', None)
-                if gate is not None and gate.paused():
-                    last_click_at = time.perf_counter()
+                base, last_click_at, lead_est, failsafe_base, scheduled_target, action = \
+                    self._click_loop_wait(last_click_at, lead_est)
+                if action == 'break':
+                    break
+                if action == 'continue':
                     continue
-
-                # 安全：运行中若开启 failsafe 且鼠标被移动 >20px，立即急停（CX-01）
-                if self.failsafe_enabled and self._run_active() and self._failsafe_armed and self._failsafe_triggered(failsafe_base):
-                    self.stop_clicking(reason="鼠标位移触发安全停止 (failsafe)")
+                if self._click_loop_failsafe(failsafe_base):
                     return
-
                 # FR-E03：前台窗口校验，不匹配则循环等待（不点击），切回后继续
                 if not self._pause_for_target_window():
                     return
-
                 # 计算本次点击坐标并执行（含鼠标跟随/仅移动模式）
-                x, y, point_idx = self._next_click_point(points, point_idx)
-                self._move_before_click(x, y)
-                click_at = time.perf_counter()
-                hold_override = None
-                if getattr(self, 'duty_pct_cache', 0):
-                    hold_override = _engine_duty_hold_ms(base, self.duty_pct_cache)
-                self._click_once_at(x, y, hold_ms=hold_override)
-                # T05824：程序自身移动/点击完成后刷新基线，仅捕获用户之后的位移
-                if self.failsafe_enabled:
-                    self._failsafe_base = get_cursor_pos()
-                    self._failsafe_armed = True
+                point_idx, click_at, lead_est = self._perform_click(
+                    points, point_idx, base, scheduled_target, lead_est)
                 last_click_at = click_at
-                if scheduled_target is not None:
-                    excess = click_at - scheduled_target
-                    lead_est = 0.7 * lead_est + 0.3 * max(0.0, min(excess, base))
-
                 # 安全：点击次数 / 运行时长上限（CX-02）
                 if self._limit_reached():
                     break
-
             except Exception as e:
                 self.log_message(f"点击过程中发生错误: {e}")
                 self.exception_count += 1
@@ -5783,6 +6065,141 @@ class AutoClicker:
             parts.append(", failsafe开")
         return "".join(parts)
 
+    def _read_basic_start_parameters(self):
+        interval = self._read_interval()
+        if interval is None:
+            return None
+        countdown = self._read_countdown()
+        if countdown is None:
+            return None
+        click_limit = self._read_click_limit()
+        if click_limit is None:
+            return None
+        duration_limit = self._read_duration_limit()
+        if duration_limit is None:
+            return None
+        jitter = self._read_jitter()
+        if jitter is None:
+            return None
+        hold_ms = self._read_hold_ms()
+        if hold_ms is None:
+            return None
+        use_cps = bool(self.use_cps_var.get())
+        if not use_cps:
+            # H4：按住时长不得超过一个点击间隔，否则实际周期被 hold 拉长。
+            interval_seconds = _engine_effective_interval_seconds(
+                interval, self.interval_unit_var.get())
+            if interval_seconds > 0 and hold_ms > interval_seconds * 1000.0:
+                self.show_field_error(
+                    "按住时长不能超过点击间隔（当前约 %d ms）"
+                    % int(interval_seconds * 1000))
+                return None
+        return {
+            'interval': interval, 'countdown': countdown,
+            'click_limit': click_limit, 'duration_limit': duration_limit,
+            'jitter': jitter, 'hold_ms': hold_ms, 'use_cps': use_cps,
+        }
+
+    def _read_advanced_start_parameters(self, basic):
+        use_cps = basic['use_cps']
+        cps_range = self._read_cps_range() if use_cps else (None, None)
+        if use_cps and cps_range is None:
+            return None
+        duty_pct = self._read_duty_pct()
+        if duty_pct is None:
+            return None
+        double_gap_ms = self._read_double_gap()
+        if double_gap_ms is None:
+            return None
+        basic.update({
+            'cps_range': cps_range, 'duty_pct': duty_pct,
+            'double_gap_ms': double_gap_ms,
+        })
+        return basic
+
+    def _read_start_parameters(self):
+        basic = self._read_basic_start_parameters()
+        if basic is None:
+            return None
+        return self._read_advanced_start_parameters(basic)
+
+    def _apply_start_runtime(self, params):
+        self._run_id += 1
+        run_id = self._run_id
+        cancel_event = threading.Event()
+        self._click_cancel_event = cancel_event
+        self.is_running = True
+        self.click_count = 0
+        self.success_count = 0
+        self.fail_count = 0
+        self.exception_count = 0
+        self._daily_run_recorded = False
+        self._consecutive_click_failures = 0
+        self._last_abnormal_reason = ''
+        self._pending_end_summary = False
+        self.countdown_cancelled = False
+        self._interval_change_event.clear()
+        self.startup_countdown = params['countdown']
+        self.click_limit = params['click_limit']
+        self.duration_limit = params['duration_limit']
+        self.failsafe_enabled = self.failsafe_var.get()
+        # T05824：首次点击前不启用位移基线，避免用户点“开始”后自然移开鼠标被误判
+        self._failsafe_armed = False
+        self._failsafe_base = get_cursor_pos() if self.failsafe_enabled else None
+        self.start_time = time.time()
+        # P1 状态（FN-01 / FN-02 / CX-07 / FN-03 / CX-11）
+        self.interval_unit = self.interval_unit_var.get()
+        self.jitter_pct = params['jitter']
+        self.rhythm_mode = 'cps' if params['use_cps'] else 'interval'
+        cps_range = params['cps_range']
+        self.cps_min_cache = cps_range[0] if cps_range else None
+        self.cps_max_cache = cps_range[1] if cps_range else None
+        self.duty_pct_cache = params['duty_pct']
+        self.double_gap_cache = params['double_gap_ms']
+        self.click_button = self.click_button_var.get()
+        self.hold_ms = params['hold_ms']
+        self.use_multi_points = self.use_multi_points_var.get()
+        # 后台点击线程只读以下缓存，禁止在非主线程调用 Tk Var.get()
+        self.interval_seconds_cache = params['interval']
+        self.prevent_sleep_cache = self.prevent_sleep_var.get()
+        self.target_window_cache = self.target_window_var.get().strip()
+        self._window_mismatch_active = False
+        self.mouse_follow_cache = self.mouse_follow_var.get()
+        self.mouse_speed_cache = float(self.mouse_speed_var.get())
+        self.mouse_move_only_cache = self.mouse_move_only_var.get()
+        self.click_mode_cache = self.mode_var.get()
+        self.multi_points = self.config.get('multi_points', [])
+        return run_id, cancel_event
+
+    def _persist_start_config(self, params):
+        self.config['autostart'] = self.autostart_var.get()
+        self.config['interval_seconds'] = params['interval']
+        self.config['click_mode'] = self.mode_var.get()
+        self.config['prevent_sleep'] = self.prevent_sleep_var.get()
+        self.config['mouse_follow_enabled'] = self.mouse_follow_var.get()
+        self.config['mouse_move_speed'] = float(self.mouse_speed_var.get())
+        self.config['mouse_move_only'] = self.mouse_move_only_var.get()
+        # P0 持久化安全/体验参数（CX-02 / CX-04 / CX-06）
+        self.config['startup_countdown'] = self.startup_countdown
+        self.config['click_limit'] = self.click_limit
+        self.config['duration_limit'] = self.duration_limit
+        self.config['failsafe_enabled'] = self.failsafe_enabled
+        self.config['close_to_tray'] = self.close_to_tray_var.get()
+        # P1 持久化（FN-01 / FN-02 / CX-07 / FN-03 / CX-11）
+        self.config['interval_unit'] = self.interval_unit
+        self.config['jitter_pct'] = self.jitter_pct
+        self.config['rhythm_mode'] = self.rhythm_mode
+        cps_range = params['cps_range']
+        if cps_range and cps_range[0] is not None:
+            self.config['cps_min'] = cps_range[0]
+            self.config['cps_max'] = cps_range[1]
+        self.config['duty_pct'] = self.duty_pct_cache
+        self.config['double_click_gap_ms'] = self.double_gap_cache
+        self.config['click_button'] = self.click_button
+        self.config['hold_ms'] = self.hold_ms
+        self.config['use_multi_points'] = self.use_multi_points
+        self.save_config()
+
     def start_clicking(self, source='manual'):
         # FR-L01：统一守卫，按钮与 F6 热键（toggle_clicking）都经过此处，避免绕过 UI 禁用
         if not self.input_ok:
@@ -5800,128 +6217,27 @@ class AutoClicker:
                 "录制或回放宏正在进行，请先停止后再启动自动点击。", level='operation')
             return
         try:
-            interval = self._read_interval()
-            if interval is None:
-                return
-            countdown = self._read_countdown()
-            if countdown is None:
-                return
-            click_limit = self._read_click_limit()
-            if click_limit is None:
-                return
-            duration_limit = self._read_duration_limit()
-            if duration_limit is None:
-                return
-            jitter = self._read_jitter()
-            if jitter is None:
-                return
-            hold_ms = self._read_hold_ms()
-            if hold_ms is None:
-                return
-            use_cps = bool(self.use_cps_var.get())
-            if not use_cps:
-                # H4：按住时长不得超过一个点击间隔，否则实际周期被 hold 拉长。
-                interval_seconds = _engine_effective_interval_seconds(
-                    interval, self.interval_unit_var.get())
-                if interval_seconds > 0 and hold_ms > interval_seconds * 1000.0:
-                    self.show_field_error(
-                        "按住时长不能超过点击间隔（当前约 %d ms）"
-                        % int(interval_seconds * 1000))
-                    return
-            cps_range = self._read_cps_range() if use_cps else (None, None)
-            if use_cps and cps_range is None:
-                return
-            duty_pct = self._read_duty_pct()
-            if duty_pct is None:
-                return
-            double_gap_ms = self._read_double_gap()
-            if double_gap_ms is None:
+            params = self._read_start_parameters()
+            if params is None:
                 return
 
             self._close_end_summary()
             snapshot = self._confirmation_snapshot(
-                interval, countdown, click_limit, duration_limit, jitter, hold_ms,
-                rhythm_mode='cps' if use_cps else 'interval',
-                cps_range=cps_range, duty_pct=duty_pct,
-                double_gap_ms=double_gap_ms)
+                params['interval'], params['countdown'], params['click_limit'],
+                params['duration_limit'], params['jitter'], params['hold_ms'],
+                rhythm_mode='cps' if params['use_cps'] else 'interval',
+                cps_range=params['cps_range'], duty_pct=params['duty_pct'],
+                double_gap_ms=params['double_gap_ms'])
             if not self._confirm_start(snapshot, source):
                 self.log_message("启动已取消：用户在启动确认框选择取消")
                 return
 
-            self._run_id += 1
-            run_id = self._run_id
-            cancel_event = threading.Event()
-            self._click_cancel_event = cancel_event
-            self.is_running = True
-            self.click_count = 0
-            self.success_count = 0
-            self.fail_count = 0
-            self.exception_count = 0
-            self._daily_run_recorded = False
-            self._consecutive_click_failures = 0
-            self._last_abnormal_reason = ''
-            self._pending_end_summary = False
-            self.countdown_cancelled = False
-            self._interval_change_event.clear()
-            self.startup_countdown = countdown
-            self.click_limit = click_limit
-            self.duration_limit = duration_limit
-            self.failsafe_enabled = self.failsafe_var.get()
-            # T05824：首次点击前不启用位移基线，避免用户点“开始”后自然移开鼠标被误判
-            self._failsafe_armed = False
-            self._failsafe_base = get_cursor_pos() if self.failsafe_enabled else None
-            self.start_time = time.time()
-            # P1 状态（FN-01 / FN-02 / CX-07 / FN-03 / CX-11）
-            self.interval_unit = self.interval_unit_var.get()
-            self.jitter_pct = jitter
-            self.rhythm_mode = 'cps' if use_cps else 'interval'
-            self.cps_min_cache = cps_range[0] if cps_range else None
-            self.cps_max_cache = cps_range[1] if cps_range else None
-            self.duty_pct_cache = duty_pct
-            self.double_gap_cache = double_gap_ms
-            self.click_button = self.click_button_var.get()
-            self.hold_ms = hold_ms
-            self.use_multi_points = self.use_multi_points_var.get()
-            # 后台点击线程只读以下缓存，禁止在非主线程调用 Tk Var.get()
-            self.interval_seconds_cache = interval
-            self.prevent_sleep_cache = self.prevent_sleep_var.get()
-            self.target_window_cache = self.target_window_var.get().strip()
-            self._window_mismatch_active = False
-            self.mouse_follow_cache = self.mouse_follow_var.get()
-            self.mouse_speed_cache = float(self.mouse_speed_var.get())
-            self.mouse_move_only_cache = self.mouse_move_only_var.get()
-            self.click_mode_cache = self.mode_var.get()
-            self.config['autostart'] = self.autostart_var.get()
-            self.multi_points = self.config.get('multi_points', [])
-
-            self.config['interval_seconds'] = interval
-            self.config['click_mode'] = self.mode_var.get()
-            self.config['prevent_sleep'] = self.prevent_sleep_var.get()
-            self.config['mouse_follow_enabled'] = self.mouse_follow_var.get()
-            self.config['mouse_move_speed'] = float(self.mouse_speed_var.get())
-            self.config['mouse_move_only'] = self.mouse_move_only_var.get()
-            # P0 持久化安全/体验参数（CX-02 / CX-04 / CX-06）
-            self.config['startup_countdown'] = self.startup_countdown
-            self.config['click_limit'] = self.click_limit
-            self.config['duration_limit'] = self.duration_limit
-            self.config['failsafe_enabled'] = self.failsafe_enabled
-            self.config['close_to_tray'] = self.close_to_tray_var.get()
-            # P1 持久化（FN-01 / FN-02 / CX-07 / FN-03 / CX-11）
-            self.config['interval_unit'] = self.interval_unit
-            self.config['jitter_pct'] = self.jitter_pct
-            self.config['rhythm_mode'] = self.rhythm_mode
-            if cps_range and cps_range[0] is not None:
-                self.config['cps_min'] = cps_range[0]
-                self.config['cps_max'] = cps_range[1]
-            self.config['duty_pct'] = self.duty_pct_cache
-            self.config['double_click_gap_ms'] = self.double_gap_cache
-            self.config['click_button'] = self.click_button
-            self.config['hold_ms'] = self.hold_ms
-            self.config['use_multi_points'] = self.use_multi_points
-            self.save_config()
+            run_id, cancel_event = self._apply_start_runtime(params)
+            self._persist_start_config(params)
 
             self.log_message(self._startup_summary(
-                interval, countdown, click_limit, duration_limit, jitter, hold_ms))
+                params['interval'], params['countdown'], params['click_limit'],
+                params['duration_limit'], params['jitter'], params['hold_ms']))
             if self.mouse_move_only_var.get():
                 self.log_message("只移动不点击模式: 启用")
 
@@ -6017,33 +6333,18 @@ class AutoClicker:
         except Exception:
             pass
 
-    def stop_clicking(self, reason=""):
-        was_running = bool(getattr(self, 'is_running', False))
-        # H3：先让旧线程的令牌失效，再置 is_running=False；否则旧线程可能在新一轮启动后复活。
-        self._run_id = getattr(self, '_run_id', 0) + 1
-        # H4：唤醒仍在按住等待的点击线程，并在 join 后兜底释放鼠标键。
-        cancel_event = getattr(self, '_click_cancel_event', None)
-        if cancel_event is not None:
-            cancel_event.set()
-        self.is_running = False
-        self.is_paused = False
-        self.countdown_cancelled = False
+    def _join_click_thread(self):
+        if not self.click_thread:
+            return
         try:
-            self._pause_gate.resume()
-        except Exception:
+            # 自动停止（点击上限/failsafe）会在点击线程内回调本方法，
+            # 此时 join 自身会抛 RuntimeError 并中断后续状态复位（CX-02）。
+            if threading.current_thread() is not self.click_thread:
+                self.click_thread.join(timeout=2)
+        except RuntimeError:
             pass
 
-        if self.click_thread:
-            try:
-                # 自动停止（点击上限/failsafe）会在点击线程内回调本方法，
-                # 此时 join 自身会抛 RuntimeError 并中断后续状态复位（CX-02）。
-                if threading.current_thread() is not self.click_thread:
-                    self.click_thread.join(timeout=2)
-            except RuntimeError:
-                pass
-
-        release_mouse_buttons()
-
+    def _record_stopped_run(self, reason, was_running):
         # REQ-004 / FR-02：等点击线程收尾后再记录快照，确保成功/失败计数完整
         try:
             runtime = max(0.0, time.time() - getattr(self, 'start_time', time.time()))
@@ -6069,6 +6370,25 @@ class AutoClicker:
         except Exception:
             pass
 
+    def stop_clicking(self, reason=""):
+        was_running = bool(getattr(self, 'is_running', False))
+        # H3：先让旧线程的令牌失效，再置 is_running=False；否则旧线程可能在新一轮启动后复活。
+        self._run_id = getattr(self, '_run_id', 0) + 1
+        # H4：唤醒仍在按住等待的点击线程，并在 join 后兜底释放鼠标键。
+        cancel_event = getattr(self, '_click_cancel_event', None)
+        if cancel_event is not None:
+            cancel_event.set()
+        self.is_running = False
+        self.is_paused = False
+        self.countdown_cancelled = False
+        try:
+            self._pause_gate.resume()
+        except Exception:
+            pass
+
+        self._join_click_thread()
+        release_mouse_buttons()
+        self._record_stopped_run(reason, was_running)
         self.allow_system_sleep()
 
         if threading.current_thread() is threading.main_thread():
@@ -6344,40 +6664,70 @@ class AutoClicker:
         except Exception:
             pass
 
+    def _macro_control_states(self):
+        idle = not (self._macro_ui_busy()
+                    or bool(getattr(self, 'is_running', False)))
+        recording = bool(getattr(self, '_macro_recording', False))
+        record_countdown = bool(getattr(self, '_macro_record_countdown_active', False))
+        playing = bool(getattr(self, '_macro_playing', False))
+        play_countdown = bool(getattr(self, '_macro_play_countdown_active', False))
+        recorder_paused = bool(getattr(self._macro_recorder, 'paused', False))
+        player_paused = bool(getattr(self._macro_player, 'paused', False))
+        record_pause_text = "继续" if recorder_paused else "暂停"
+        record_stop_text = "停止并保存" if recording else "取消倒计时"
+        play_pause_text = "继续回放" if player_paused else "暂停回放"
+        return {
+            'idle': idle,
+            'recording': recording,
+            'record_stop': recording or record_countdown,
+            'record_pause_text': record_pause_text,
+            'record_stop_text': record_stop_text,
+            'playing': playing,
+            'play_stop': playing or play_countdown,
+            'play_pause_text': play_pause_text,
+            'combo_state': 'readonly' if idle else 'disabled',
+            'play_enabled': idle and bool(self._macro_entries),
+        }
+
+    @staticmethod
+    def _set_macro_button(widget, enabled, text=None):
+        state = tk.NORMAL if enabled else tk.DISABLED
+        if text is None:
+            widget.config(state=state)
+        else:
+            widget.config(state=state, text=text)
+
+    def _set_macro_lib_children(self, idle):
+        lib_row = getattr(self, 'macro_lib_row', None)
+        if lib_row is None:
+            return
+        for child in lib_row.winfo_children():
+            if isinstance(child, (ttk.Button, ttk.Entry)):
+                child.config(state=tk.NORMAL if idle else tk.DISABLED)
+
+    def _apply_macro_controls(self, states):
+        self._set_macro_button(self.macro_record_btn, states['idle'])
+        self._set_macro_button(
+            self.macro_record_pause_btn, states['recording'],
+            states['record_pause_text'])
+        self._set_macro_button(
+            self.macro_record_stop_btn, states['record_stop'],
+            states['record_stop_text'])
+        self.macro_combo.config(state=states['combo_state'])
+        self._set_macro_button(self.macro_play_btn, states['play_enabled'])
+        self._set_macro_button(
+            self.macro_play_pause_btn, states['playing'],
+            states['play_pause_text'])
+        self._set_macro_button(self.macro_play_stop_btn, states['play_stop'])
+        for widget in (self.macro_name_entry, self.macro_speed_spin,
+                       self.macro_loop_spin):
+            self._set_macro_button(widget, states['idle'])
+        self._set_macro_lib_children(states['idle'])
+
     def _macro_update_controls(self):
         """按录制/回放/自动点击状态统一启停按钮，避免入口互相踩踏。"""
         try:
-            busy = self._macro_ui_busy()
-            active = busy or bool(getattr(self, 'is_running', False))
-            idle = not active
-            self.macro_record_btn.config(
-                state=tk.NORMAL if idle else tk.DISABLED)
-            self.macro_record_pause_btn.config(
-                state=tk.NORMAL if self._macro_recording else tk.DISABLED,
-                text="继续" if getattr(self._macro_recorder, 'paused', False) else "暂停")
-            self.macro_record_stop_btn.config(
-                state=tk.NORMAL if (self._macro_recording
-                                   or self._macro_record_countdown_active) else tk.DISABLED,
-                text="停止并保存" if self._macro_recording else "取消倒计时")
-            self.macro_combo.config(state='readonly' if idle else 'disabled')
-            self.macro_play_btn.config(
-                state=tk.NORMAL if (idle and self._macro_entries) else tk.DISABLED)
-            self.macro_play_pause_btn.config(
-                state=tk.NORMAL if self._macro_playing else tk.DISABLED,
-                text="继续回放" if getattr(self._macro_player, 'paused', False) else "暂停回放")
-            self.macro_play_stop_btn.config(
-                state=tk.NORMAL if (self._macro_playing
-                                   or self._macro_play_countdown_active) else tk.DISABLED)
-            for widget in (self.macro_name_entry, self.macro_speed_spin,
-                           self.macro_loop_spin):
-                widget.config(state=tk.NORMAL if idle else tk.DISABLED)
-            lib_row = getattr(self, 'macro_lib_row', None)
-            if lib_row is not None:
-                for child in lib_row.winfo_children():
-                    if isinstance(child, ttk.Button):
-                        child.config(state=tk.NORMAL if idle else tk.DISABLED)
-                    elif isinstance(child, ttk.Entry):
-                        child.config(state=tk.NORMAL if idle else tk.DISABLED)
+            self._apply_macro_controls(self._macro_control_states())
         except Exception:
             pass
 
@@ -6453,7 +6803,7 @@ class AutoClicker:
         except _macro.MacroError as exc:
             self._macro_last_macro = None
             self._macro_set_status("宏文件损坏，无法回放", 'danger')
-            self._macro_set_detail("行内诊断：%s；可点“诊断”查看环境检查。" % exc)
+            self._macro_set_detail(MSG_INLINE_DIAGNOSTIC % exc)
             self._macro_set_preview("")
             if not quiet:
                 self.log_message("宏文件损坏：%s（%s）" % (entry['path'], exc))
@@ -6580,9 +6930,9 @@ class AutoClicker:
         try:
             from tkinter import filedialog
             path = filedialog.asksaveasfilename(
-                title="导出宏", defaultextension='.json',
-                initialfile=(entry.get('name') or 'macro') + '.json',
-                filetypes=[("JSON 文件", JSON_FILE_PATTERN), ("所有文件", "*.*")])
+                title="导出宏", defaultextension=JSON_EXTENSION,
+                initialfile=(entry.get('name') or 'macro') + JSON_EXTENSION,
+                filetypes=[(MSG_JSON_FILE, JSON_FILE_PATTERN), ("所有文件", "*.*")])
             if not path:
                 return
             _macro.export_macro(entry['path'], path)
@@ -6596,7 +6946,7 @@ class AutoClicker:
             from tkinter import filedialog
             path = filedialog.askopenfilename(
                 title="导入宏", filetypes=[
-                    ("JSON 文件", JSON_FILE_PATTERN), ("所有文件", "*.*")])
+                    (MSG_JSON_FILE, JSON_FILE_PATTERN), ("所有文件", "*.*")])
             if not path:
                 return
             new_path, data = _macro.import_macro(path, self.macro_dir)
@@ -6605,6 +6955,33 @@ class AutoClicker:
             self.log_message("宏已导入：%s" % new_path)
         except Exception as exc:
             messagebox.showerror("导入宏", "导入失败：" + str(exc))
+
+    def _macro_hotkey_conflict(self, entry, normalized, reserved):
+        for bound_path, bound_key in self._macro_hotkey_bindings.items():
+            if (str(bound_key).lower() == normalized
+                    and os.path.abspath(bound_path) != os.path.abspath(entry['path'])):
+                return "热键 %s 已绑定给另一个宏，请先解除" % normalized
+        if normalized in reserved:
+            return "热键 %s 已被启动/急停占用，不能绑定给宏" % normalized
+        return ''
+
+    def _macro_hotkey_registration_error(self, normalized):
+        state = getattr(self, '_hotkey_state', {}) or {}
+        macro_errors = state.get('macro_errors') or []
+        registered = bool(state.get('registered'))
+        macro_keys = state.get('macro_keys') or []
+        state_error = str(state.get('error') or '').strip()
+        # M4：宏错误为空不代表注册成功（keyboard 不可用/启动键失败时可能整批未注册）
+        if not (macro_errors or state_error or not registered
+                or normalized not in macro_keys):
+            return ''
+        return '; '.join(macro_errors) or state_error or '热键注册未生效'
+
+    def _rollback_macro_hotkey(self, old):
+        self._macro_hotkey_bindings = old
+        self.config['macro_hotkeys'] = old
+        self.save_config()
+        self._register_hotkeys()
 
     def apply_macro_hotkey(self):
         entry = self._current_macro_entry()
@@ -6620,33 +6997,18 @@ class AutoClicker:
             str(self.config.get('hotkey_start', 'f6')).lower(),
             str(self.config.get('hotkey_emergency', 'f8')).lower(), 'esc',
         }
-        for bound_path, bound_key in self._macro_hotkey_bindings.items():
-            if (str(bound_key).lower() == normalized
-                    and os.path.abspath(bound_path) != os.path.abspath(entry['path'])):
-                self._macro_set_status(
-                    "热键 %s 已绑定给另一个宏，请先解除" % normalized, 'danger')
-                return
-        if normalized in reserved:
-            self._macro_set_status(
-                "热键 %s 已被启动/急停占用，不能绑定给宏" % normalized, 'danger')
+        conflict = self._macro_hotkey_conflict(entry, normalized, reserved)
+        if conflict:
+            self._macro_set_status(conflict, 'danger')
             return
         old = dict(self._macro_hotkey_bindings)
         self._macro_hotkey_bindings[os.path.abspath(entry['path'])] = normalized
         self.config['macro_hotkeys'] = self._macro_hotkey_bindings
         self.save_config()
         self._register_hotkeys()
-        state = getattr(self, '_hotkey_state', {}) or {}
-        macro_errors = state.get('macro_errors') or []
-        registered = bool(state.get('registered'))
-        macro_keys = state.get('macro_keys') or []
-        state_error = str(state.get('error') or '').strip()
-        # M4：宏错误为空不代表注册成功（keyboard 不可用/启动键失败时可能整批未注册）
-        if macro_errors or state_error or not registered or normalized not in macro_keys:
-            self._macro_hotkey_bindings = old
-            self.config['macro_hotkeys'] = old
-            self.save_config()
-            self._register_hotkeys()
-            reason = '; '.join(macro_errors) or state_error or '热键注册未生效'
+        reason = self._macro_hotkey_registration_error(normalized)
+        if reason:
+            self._rollback_macro_hotkey(old)
             self._macro_set_status("绑定失败：%s" % reason, 'danger')
             self.log_message("宏热键绑定失败：%s → %s（%s）" % (
                 normalized, entry['path'], reason))
@@ -6887,23 +7249,23 @@ class AutoClicker:
             self._macro_set_status("暂停/继续失败：" + str(exc), 'danger')
             self._macro_set_detail(str(exc))
 
-    def stop_macro_recording(self, save=True, reason=''):
-        """结束录制；save=True 且已有动作时保存为 JSON。"""
-        if self._macro_record_countdown_active:
-            self._macro_record_countdown_active = False
-            if self._macro_record_after_id is not None:
-                try:
-                    self.root.after_cancel(self._macro_record_after_id)
-                except Exception:
-                    pass
-                self._macro_record_after_id = None
-            self._macro_set_status("录制已取消（尚未开始）", 'muted')
-            self._macro_set_detail("没有创建宏文件；可重新点“开始录制”。")
-            self._do_set_status("已停止", self._color('muted'))
-            self._macro_update_controls()
-            return
-        if not self._macro_recording:
-            return
+    def _cancel_macro_record_countdown(self):
+        if not self._macro_record_countdown_active:
+            return False
+        self._macro_record_countdown_active = False
+        if self._macro_record_after_id is not None:
+            try:
+                self.root.after_cancel(self._macro_record_after_id)
+            except Exception:
+                pass
+            self._macro_record_after_id = None
+        self._macro_set_status("录制已取消（尚未开始）", 'muted')
+        self._macro_set_detail("没有创建宏文件；可重新点“开始录制”。")
+        self._do_set_status("已停止", self._color('muted'))
+        self._macro_update_controls()
+        return True
+
+    def _cleanup_macro_recording(self):
         recorder = self._macro_recorder
         self._macro_recording = False
         if self._macro_record_tick_id is not None:
@@ -6919,21 +7281,18 @@ class AutoClicker:
                 pass
             self._macro_capture = None
         self._macro_recorder = None
-        self._set_tray_recording(False)
-        self._do_set_status("已停止", self._color('muted'))
-        if reason:
-            self.log_message("宏录制结束（原因：%s）" % reason)
+        return recorder
+
+    def _save_macro_recording(self, recorder, save):
+        if recorder is None or recorder.step_count <= 0:
+            self._macro_set_status("没有录到动作，未保存", 'warning')
+            self._macro_set_detail("只记录点击/按键/延时；请确认没有点在 AutoClicker 自身窗口上。")
+            return
+        if not save:
+            self._macro_set_status("录制已丢弃（未保存）", 'muted')
+            self._macro_set_detail("如需保留，请重新录制并点“停止并保存”。")
+            return
         try:
-            if recorder is None or recorder.step_count <= 0:
-                self._macro_set_status("没有录到动作，未保存", 'warning')
-                self._macro_set_detail("只记录点击/按键/延时；请确认没有点在 AutoClicker 自身窗口上。")
-                self._macro_update_controls()
-                return
-            if not save:
-                self._macro_set_status("录制已丢弃（未保存）", 'muted')
-                self._macro_set_detail("如需保留，请重新录制并点“停止并保存”。")
-                self._macro_update_controls()
-                return
             data = recorder.snapshot()
             path = _macro.unique_macro_path(self.macro_dir, data['name'])
             saved = _macro.save_macro(path, data)
@@ -6949,12 +7308,25 @@ class AutoClicker:
             self.log_message("宏已保存：%s（%d 步）" % (path, len(saved['steps'])))
         except _macro.MacroError as exc:
             self._macro_set_status("保存宏失败：" + str(exc), 'danger')
-            self._macro_set_detail("行内诊断：%s；可点“诊断”查看环境检查。" % exc)
+            self._macro_set_detail(MSG_INLINE_DIAGNOSTIC % exc)
             self.log_message("宏保存失败：" + str(exc))
         except Exception as exc:
             self._macro_set_status("保存宏失败：" + str(exc), 'danger')
             self._macro_set_detail(str(exc))
             self.log_message("宏保存失败：" + str(exc))
+
+    def stop_macro_recording(self, save=True, reason=''):
+        """结束录制；save=True 且已有动作时保存为 JSON。"""
+        if self._cancel_macro_record_countdown():
+            return
+        if not self._macro_recording:
+            return
+        recorder = self._cleanup_macro_recording()
+        self._set_tray_recording(False)
+        self._do_set_status("已停止", self._color('muted'))
+        if reason:
+            self.log_message("宏录制结束（原因：%s）" % reason)
+        self._save_macro_recording(recorder, save)
         self._macro_update_controls()
 
     def _on_macro_input_event(self, event):
@@ -6998,35 +7370,42 @@ class AutoClicker:
         except Exception:
             return None
 
+    def _set_tray_recording_windows(self, recording):
+        if not recording:
+            self._refresh_tray_icon()
+            self._update_tray_status(bool(getattr(self, 'is_running', False)))
+            return
+        path = self._record_tray_icon_path()
+        if not path:
+            return
+        hicon = win32gui.LoadImage(
+            None, path, win32con.IMAGE_ICON, 32, 32,
+            win32con.LR_LOADFROMFILE | win32con.LR_DEFAULTSIZE)
+        if not hicon:
+            return
+        new_nid = self.tray_nid[:4] + (hicon, "AutoClicker - 录制中")
+        win32gui.Shell_NotifyIcon(win32gui.NIM_MODIFY, new_nid)
+        self.tray_nid = new_nid
+        self._swap_tray_hicon(hicon)
+
+    def _set_tray_recording_linux(self, recording):
+        if not recording:
+            self.tray_icon.title = "AutoClicker - 已停止"
+            return
+        path = self._record_tray_icon_path()
+        if path:
+            from PIL import Image
+            self.tray_icon.icon = Image.open(path)
+        self.tray_icon.title = "AutoClicker - 录制中"
+
     def _set_tray_recording(self, recording):
         """录制期间把托盘图标换成红色圆点；失败不影响录制本身。"""
         self._macro_record_tray_active = bool(recording)
         try:
             if IS_WINDOWS and HAS_WIN32GUI and getattr(self, 'tray_icon_created', False):
-                if recording:
-                    path = self._record_tray_icon_path()
-                    if path:
-                        hicon = win32gui.LoadImage(
-                            None, path, win32con.IMAGE_ICON, 32, 32,
-                            win32con.LR_LOADFROMFILE | win32con.LR_DEFAULTSIZE)
-                        if hicon:
-                            new_nid = self.tray_nid[:4] + (
-                                hicon, "AutoClicker - 录制中")
-                            win32gui.Shell_NotifyIcon(win32gui.NIM_MODIFY, new_nid)
-                            self.tray_nid = new_nid
-                            self._swap_tray_hicon(hicon)
-                else:
-                    self._refresh_tray_icon()
-                    self._update_tray_status(bool(getattr(self, 'is_running', False)))
+                self._set_tray_recording_windows(recording)
             elif IS_LINUX and getattr(self, 'tray_icon', None) is not None:
-                if recording:
-                    path = self._record_tray_icon_path()
-                    if path:
-                        from PIL import Image
-                        self.tray_icon.icon = Image.open(path)
-                    self.tray_icon.title = "AutoClicker - 录制中"
-                else:
-                    self.tray_icon.title = "AutoClicker - 已停止"
+                self._set_tray_recording_linux(recording)
         except Exception as exc:
             try:
                 self.log_message("切换托盘录制图标失败: %s: %s" % (
@@ -7053,7 +7432,7 @@ class AutoClicker:
             data = _macro.load_macro(entry['path'])
         except _macro.MacroError as exc:
             self._macro_set_status("宏文件损坏，无法回放", 'danger')
-            self._macro_set_detail("行内诊断：%s；可点“诊断”查看环境检查。" % exc)
+            self._macro_set_detail(MSG_INLINE_DIAGNOSTIC % exc)
             self.log_message("宏回放拒绝：文件损坏 %s" % exc)
             return
         speed = self._macro_read_speed()
@@ -7163,50 +7542,57 @@ class AutoClicker:
         except Exception:
             pass
 
+    def _macro_validate_point(self, x, y):
+        bounds = self._macro_play_bounds or self._macro_screen_bounds()
+        for label, rect in (('录制屏幕', bounds), ('当前屏幕', self._macro_screen_bounds())):
+            if not self._macro_point_in_bounds(x, y, rect):
+                raise _macro.MacroError(
+                    "坐标越界：(%d, %d) 超出%s %dx%d" % (
+                        x, y, label, rect['width'], rect['height']))
+
+    def _macro_execute_pointer_step(self, step, step_type):
+        x = int(step.get('x', 0))
+        y = int(step.get('y', 0))
+        self._macro_validate_point(x, y)
+        if step_type == 'move':
+            if not move_mouse(x, y):
+                raise _macro.MacroError("移动鼠标失败：(%d, %d)" % (x, y))
+            return
+        if not click_mouse(x, y, step.get('button', 'left'), step.get('hold_ms', 0)):
+            raise _macro.MacroError("点击失败：(%d, %d)" % (x, y))
+
+    def _macro_execute_key_step(self, step):
+        kb = _get_keyboard()
+        if kb is None:
+            raise _macro.MacroError("键盘模块不可用，无法回放按键")
+        token = getattr(
+            getattr(self, '_macro_play_local', None), 'token',
+            self._macro_play_token)
+        key = str(step.get('key', ''))
+        action = step.get('action', 'press')
+        try:
+            if action == 'down':
+                kb.press(key)
+                with self._macro_key_lock:
+                    self._macro_pressed_keys.setdefault(token, set()).add(key)
+            elif action == 'up':
+                kb.release(key)
+                with self._macro_key_lock:
+                    self._macro_pressed_keys.get(token, set()).discard(key)
+            else:
+                kb.press_and_release(key)
+        except Exception as exc:
+            raise _macro.MacroError("按键回放失败（%s %s）：%s" % (key, action, exc))
+
     def _macro_execute_step(self, step):
         """回放线程执行单步；失败抛 MacroError，由工人线程转成行内错误。"""
         if not self._macro_playing:
-            raise _macro.MacroError("回放已停止")
+            raise _macro.MacroError(MSG_PLAYBACK_STOPPED)
         step_type = step.get('type')
         if step_type in ('move', 'click'):
-            x = int(step.get('x', 0))
-            y = int(step.get('y', 0))
-            bounds = self._macro_play_bounds or self._macro_screen_bounds()
-            for label, rect in (('录制屏幕', bounds), ('当前屏幕', self._macro_screen_bounds())):
-                if not self._macro_point_in_bounds(x, y, rect):
-                    raise _macro.MacroError(
-                        "坐标越界：(%d, %d) 超出%s %dx%d" % (
-                            x, y, label, rect['width'], rect['height']))
-            if step_type == 'move':
-                if not move_mouse(x, y):
-                    raise _macro.MacroError("移动鼠标失败：(%d, %d)" % (x, y))
-                return
-            if not click_mouse(x, y, step.get('button', 'left'), step.get('hold_ms', 0)):
-                raise _macro.MacroError("点击失败：(%d, %d)" % (x, y))
-            return
-        if step_type == 'key':
-            kb = _get_keyboard()
-            if kb is None:
-                raise _macro.MacroError("键盘模块不可用，无法回放按键")
-            token = getattr(
-                getattr(self, '_macro_play_local', None), 'token',
-                self._macro_play_token)
-            key = str(step.get('key', ''))
-            action = step.get('action', 'press')
-            try:
-                if action == 'down':
-                    kb.press(key)
-                    with self._macro_key_lock:
-                        self._macro_pressed_keys.setdefault(token, set()).add(key)
-                elif action == 'up':
-                    kb.release(key)
-                    with self._macro_key_lock:
-                        self._macro_pressed_keys.get(token, set()).discard(key)
-                else:
-                    kb.press_and_release(key)
-            except Exception as exc:
-                raise _macro.MacroError("按键回放失败（%s %s）：%s" % (key, action, exc))
-            return
+            self._macro_execute_pointer_step(step, step_type)
+        elif step_type == 'key':
+            self._macro_execute_key_step(step)
 
     @staticmethod
     def _macro_point_in_bounds(x, y, rect):
@@ -7265,7 +7651,7 @@ class AutoClicker:
         self._do_set_status("已停止", self._color('muted'))
         if error:
             self._macro_set_status("回放失败：" + error, 'danger')
-            self._macro_set_detail("行内诊断：%s；可点“诊断”查看环境检查。" % error)
+            self._macro_set_detail(MSG_INLINE_DIAGNOSTIC % error)
             self.log_message("宏回放失败：" + error)
             try:
                 self.show_operation_message(
@@ -7282,16 +7668,11 @@ class AutoClicker:
             self.log_message("宏回放完成：%d 步 × %d 循环，用时 %.2fs" % (
                 self._macro_play_total_steps, self._macro_play_loop, elapsed))
         else:
-            self._macro_set_status("回放已停止", 'warning')
+            self._macro_set_status(MSG_PLAYBACK_STOPPED, 'warning')
             self._macro_set_detail("已停止并释放按下的按键；可重新选择宏回放。")
         self._macro_update_controls()
 
-    def stop_macro_playback(self, reason=''):
-        countdown = self._macro_play_countdown_active
-        playing = self._macro_playing
-        old_token = self._macro_play_token
-        self._macro_play_countdown_active = False
-        self._macro_play_token += 1
+    def _cancel_macro_playback_timer(self):
         if self._macro_play_after_id is not None:
             try:
                 self.root.after_cancel(self._macro_play_after_id)
@@ -7299,36 +7680,52 @@ class AutoClicker:
                 pass
             self._macro_play_after_id = None
         self._macro_pending_play = None
-        player = self._macro_player
-        thread = self._macro_play_thread
-        self._macro_playing = False
-        self._macro_player = None
+
+    def _stop_macro_player_thread(self, player, thread):
         if player is not None:
             try:
                 player.stop()
             except Exception:
                 pass
-        if thread is not None and thread.is_alive() \
-                and threading.current_thread() is not thread:
+        if (thread is not None and thread.is_alive()
+                and threading.current_thread() is not thread):
             try:
                 thread.join(timeout=1.5)
             except Exception:
                 pass
         if thread is None or not thread.is_alive():
             self._macro_play_thread = None
-        # 只释放本次回放拥有的键，旧 worker 收尾时再用自己的 token 兜底。
-        self._release_macro_keys(old_token)
-        self._do_set_status("已停止", self._color('muted'))
+
+    def _macro_playback_stop_message(self, countdown, playing, reason):
         if countdown:
             self._macro_set_status("回放倒计时已取消", 'muted')
             self._macro_set_detail("没有执行任何输入；可重新点“回放”。")
-        elif playing:
-            self._macro_set_status("回放已停止", 'warning')
-            self._macro_set_detail(
-                "已停止并释放按下的按键%s。" % (
-                    "（原因：" + reason + "）" if reason else ""))
-            if reason:
-                self.log_message("宏回放停止（原因：%s）" % reason)
+            return
+        if not playing:
+            return
+        self._macro_set_status(MSG_PLAYBACK_STOPPED, 'warning')
+        self._macro_set_detail(
+            "已停止并释放按下的按键%s。" % (
+                "（原因：" + reason + "）" if reason else ""))
+        if reason:
+            self.log_message("宏回放停止（原因：%s）" % reason)
+
+    def stop_macro_playback(self, reason=''):
+        countdown = self._macro_play_countdown_active
+        playing = self._macro_playing
+        old_token = self._macro_play_token
+        self._macro_play_countdown_active = False
+        self._macro_play_token += 1
+        self._cancel_macro_playback_timer()
+        player = self._macro_player
+        thread = self._macro_play_thread
+        self._macro_playing = False
+        self._macro_player = None
+        self._stop_macro_player_thread(player, thread)
+        # 只释放本次回放拥有的键，旧 worker 收尾时再用自己的 token 兜底。
+        self._release_macro_keys(old_token)
+        self._do_set_status("已停止", self._color('muted'))
+        self._macro_playback_stop_message(countdown, playing, reason)
         self._macro_update_controls()
 
     def toggle_macro_playback_pause(self):
@@ -7742,14 +8139,7 @@ class AutoClicker:
         else:
             self.exit_application()
     
-    def _shutdown_runtime(self):
-        """停止托盘、点击线程、保活与全局热键；任何一步失败都不得阻断退出。"""
-        # H3/H4：退出同样让点击线程令牌失效并取消按住等待
-        self._run_id = getattr(self, '_run_id', 0) + 1
-        cancel_event = getattr(self, '_click_cancel_event', None)
-        if cancel_event is not None:
-            cancel_event.set()
-        self.is_running = False
+    def _shutdown_macro_runtime(self):
         # FR-13：退出时先收尾录制/回放，避免全局 hook 或按下的按键遗留。
         try:
             if self._macro_record_countdown_active or self._macro_recording:
@@ -7763,6 +8153,8 @@ class AutoClicker:
             self._release_macro_keys()
         except Exception:
             pass
+
+    def _shutdown_periodic_services(self):
         try:
             self._stop_runtime_tick()
         except Exception:
@@ -7771,14 +8163,18 @@ class AutoClicker:
             self.stop_keepalive()
         except Exception:
             pass
-        if self.click_thread and self.click_thread.is_alive():
-            try:
-                # 唤醒 _wait_exact，避免长间隔下 join 等待整个睡眠周期
-                self._interval_change_event.set()
-                self.click_thread.join(timeout=1.5)
-            except Exception:
-                pass
-        release_mouse_buttons()
+
+    def _join_click_thread_on_exit(self):
+        if not self.click_thread or not self.click_thread.is_alive():
+            return
+        try:
+            # 唤醒 _wait_exact，避免长间隔下 join 等待整个睡眠周期
+            self._interval_change_event.set()
+            self.click_thread.join(timeout=1.5)
+        except Exception:
+            pass
+
+    def _shutdown_after_click_thread(self):
         try:
             self._remove_tray_icon()
         except Exception:
@@ -7792,6 +8188,20 @@ class AutoClicker:
                 keyboard.unhook_all()
             except Exception:
                 pass
+
+    def _shutdown_runtime(self):
+        """停止托盘、点击线程、保活与全局热键；任何一步失败都不得阻断退出。"""
+        # H3/H4：退出同样让点击线程令牌失效并取消按住等待
+        self._run_id = getattr(self, '_run_id', 0) + 1
+        cancel_event = getattr(self, '_click_cancel_event', None)
+        if cancel_event is not None:
+            cancel_event.set()
+        self.is_running = False
+        self._shutdown_macro_runtime()
+        self._shutdown_periodic_services()
+        self._join_click_thread_on_exit()
+        release_mouse_buttons()
+        self._shutdown_after_click_thread()
 
     def _persist_state_on_exit(self):
         """退出前把当前 UI 状态写回配置。"""
@@ -7957,7 +8367,11 @@ def main():
     exit_code = 0
     try:
         app.root.mainloop()
-    except BaseException:
+    except (KeyboardInterrupt, SystemExit):
+        import traceback
+        _write_crash_log("APP_MAINLOOP_EXCEPTION", traceback.format_exc())
+        raise
+    except Exception:
         import traceback
         _write_crash_log("APP_MAINLOOP_EXCEPTION", traceback.format_exc())
         exit_code = 1

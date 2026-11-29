@@ -76,17 +76,17 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(engine.validate_interval_for_unit('24', 'h'), (24, None))
         self.assertEqual(engine.validate_interval_for_unit('25', 'h'),
                          (None, '点击间隔必须 <= 24 h'))
-        self.assertEqual(engine.validate_interval_for_unit('2', 'day')[0], None)
+        self.assertIsNone(engine.validate_interval_for_unit('2', 'day')[0])
         self.assertAlmostEqual(engine.effective_interval_seconds(1, 'ms'), 0.001)
         self.assertEqual(engine.effective_interval_seconds(2, 'min'), 120.0)
         self.assertEqual(engine.effective_interval_seconds(1, 'h'), 3600.0)
 
     def test_cps_range_and_interval(self):
         self.assertEqual(engine.validate_cps('200'), (200, None))
-        self.assertEqual(engine.validate_cps('0')[0], None)
-        self.assertEqual(engine.validate_cps('201')[0], None)
+        self.assertIsNone(engine.validate_cps('0')[0])
+        self.assertIsNone(engine.validate_cps('201')[0])
         self.assertEqual(engine.validate_cps_range('10', '50'), ((10, 50), None))
-        self.assertEqual(engine.validate_cps_range('50', '10')[0], None)
+        self.assertIsNone(engine.validate_cps_range('50', '10')[0])
         self.assertAlmostEqual(engine.cps_interval_seconds(10, 50), 1 / 30.0)
         self.assertEqual(engine.cps_interval_seconds(1, 1), 1.0)
         self.assertEqual(engine.cps_interval_seconds(200, 200), 0.005)
@@ -94,15 +94,15 @@ class EngineTests(unittest.TestCase):
     def test_duty_and_double_gap(self):
         self.assertEqual(engine.validate_duty('0'), (0, None))
         self.assertEqual(engine.validate_duty('50'), (50, None))
-        self.assertEqual(engine.validate_duty('5')[0], None)
-        self.assertEqual(engine.validate_duty('95')[0], None)
+        self.assertIsNone(engine.validate_duty('5')[0])
+        self.assertIsNone(engine.validate_duty('95')[0])
         self.assertEqual(engine.duty_hold_ms(0.1, 50), 50)
         self.assertIsNone(engine.duty_hold_ms(0.1, 0))
         self.assertEqual(engine.duty_hold_ms(10, 90), 5000)
         self.assertEqual(engine.validate_double_gap('1'), (1, None))
         self.assertEqual(engine.validate_double_gap('500'), (500, None))
-        self.assertEqual(engine.validate_double_gap('0')[0], None)
-        self.assertEqual(engine.validate_double_gap('501')[0], None)
+        self.assertIsNone(engine.validate_double_gap('0')[0])
+        self.assertIsNone(engine.validate_double_gap('501')[0])
 
     def test_validate_countdown(self):
         self.assertEqual(engine.validate_countdown('0'), (0, None))
@@ -156,6 +156,17 @@ class EngineTests(unittest.TestCase):
                 {'start': (9, 0), 'stop_after_min': 30},
                 {'start': (10, 0), 'stop_after_min': 30},
             ])), 2)
+
+    def test_schedule_overlap_across_midnight_without_common_weekday(self):
+        periods = [
+            {'start': (23, 0), 'stop_after_min': 120, 'weekdays': [7]},
+            {'start': (0, 30), 'stop_after_min': 30, 'weekdays': [1]},
+        ]
+        with self.assertRaises(ValueError):
+            engine.validate_schedule_no_overlap(periods)
+        # 恰好首尾相接（周日 23:00–周一 01:00 与周一 01:00 开始）不算重叠。
+        periods[1]['start'] = (1, 0)
+        self.assertEqual(len(engine.validate_schedule_no_overlap(periods)), 2)
 
     def test_weekday_labels(self):
         self.assertEqual(engine.weekdays_to_label([1, 2, 3, 4, 5, 6, 7]), '每天')

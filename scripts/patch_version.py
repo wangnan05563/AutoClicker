@@ -231,7 +231,7 @@ def main(argv=None):
 
     try:
         result = allocate_version(args.root, dry_run=args.dry_run)
-    except (ValueError, TimeoutError, OSError) as exc:
+    except (ValueError, OSError) as exc:
         print("[ERROR] 生成构建版本号失败: %s" % exc, file=sys.stderr)
         return 1
 

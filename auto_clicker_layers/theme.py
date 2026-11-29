@@ -150,13 +150,13 @@ def contrast_text(background, light='#ffffff', dark='#000000'):
     return light if contrast_ratio(light, background) >= contrast_ratio(dark, background) else dark
 
 
-def validate_theme_pack(data, existing_ids=None):
-    """校验用户主题包；返回 (palette, errors)。错误为空表示通过。"""
-    errors = []
-    existing_ids = set(existing_ids or THEMES.keys())
-    if not isinstance(data, dict):
-        return None, ['主题包必须是 JSON 对象']
-    unknown = set(data.keys()) - {'schema', 'id', 'name', 'mode', 'colors', 'typography', 'meta'}
+_ALLOWED_PACK_FIELDS = {'schema', 'id', 'name', 'mode', 'colors', 'typography', 'meta'}
+_ALLOWED_TYPOGRAPHY_FIELDS = {'font_family', 'mono_family', 'scale'}
+_FORBIDDEN_FIELD_TOKENS = ('script', 'url', 'path', 'command', 'exec', 'shell')
+
+
+def _validate_pack_identity(data, existing_ids, errors):
+    unknown = set(data.keys()) - _ALLOWED_PACK_FIELDS
     if unknown:
         errors.append('不允许的字段: ' + ', '.join(sorted(unknown)))
     if data.get('schema') != THEME_SCHEMA:
@@ -165,7 +165,7 @@ def validate_theme_pack(data, existing_ids=None):
     if not THEME_ID_RE.match(theme_id):
         errors.append('id 必须为 3-32 位小写字母/数字/下划线/短横线，且以字母开头')
     elif theme_id in existing_ids:
-        errors.append('id 与内置主题冲突: ' + theme_id)
+        errors.append('id 与内置/保留主题冲突: ' + theme_id)
     raw_name = data.get('name')
     if raw_name is not None:
         if not isinstance(raw_name, str) or not (1 <= len(raw_name.strip()) <= 80):
@@ -173,9 +173,13 @@ def validate_theme_pack(data, existing_ids=None):
     mode = data.get('mode', 'light')
     if mode not in ('light', 'dark', 'high_contrast'):
         errors.append('mode 必须为 light/dark/high_contrast')
+    return theme_id, mode
+
+
+def _validate_colors(data, errors):
     colors = data.get('colors')
     if not isinstance(colors, dict):
-        return None, errors + ['colors 必须是对象']
+        return None
     missing = [k for k in REQUIRED_COLOR_KEYS if k not in colors]
     if missing:
         errors.append('缺少颜色令牌: ' + ', '.join(missing))
@@ -184,37 +188,68 @@ def validate_theme_pack(data, existing_ids=None):
             errors.append('未知颜色令牌: ' + key)
         elif not _is_hex_color(value):
             errors.append('颜色格式错误(%s): %s' % (key, value))
+    return colors
+
+
+def _validate_typography_families(typography, errors):
+    for key in ('font_family', 'mono_family'):
+        if key in typography:
+            value = typography[key]
+            if not isinstance(value, str) or not (1 <= len(value.strip()) <= 80):
+                errors.append('%s 必须是 1-80 字符字符串' % key)
+
+
+def _validate_typography_scale(typography, errors):
+    if 'scale' not in typography:
+        return
+    try:
+        scale = float(typography['scale'])
+    except (TypeError, ValueError):
+        scale = None
+    if scale is None or not (0.8 <= scale <= 2.0):
+        errors.append('typography.scale 必须在 0.8-2.0')
+
+
+def _validate_typography(data, errors):
     typography = data.get('typography') or {}
     if not isinstance(typography, dict):
         errors.append('typography 必须是对象')
-        typography = {}
-    else:
-        allowed_typography = {'font_family', 'mono_family', 'scale'}
-        unknown_typography = set(typography) - allowed_typography
-        if unknown_typography:
-            errors.append('未知排版字段: ' + ', '.join(sorted(unknown_typography)))
-        for key in ('font_family', 'mono_family'):
-            if key in typography:
-                value = typography[key]
-                if not isinstance(value, str) or not (1 <= len(value.strip()) <= 80):
-                    errors.append('%s 必须是 1-80 字符字符串' % key)
-        if 'scale' in typography:
-            try:
-                scale = float(typography['scale'])
-            except (TypeError, ValueError):
-                scale = None
-            if scale is None or not (0.8 <= scale <= 2.0):
-                errors.append('typography.scale 必须在 0.8-2.0')
-    meta = data.get('meta') or {}
-    if not isinstance(meta, dict):
-        errors.append('meta 必须是对象')
+        return {}
+    unknown_typography = set(typography) - _ALLOWED_TYPOGRAPHY_FIELDS
+    if unknown_typography:
+        errors.append('未知排版字段: ' + ', '.join(sorted(unknown_typography)))
+    _validate_typography_families(typography, errors)
+    _validate_typography_scale(typography, errors)
+    return typography
+
+
+def _validate_forbidden_fields(data, colors, typography, meta, errors):
     # 明确拒绝脚本/URL/路径类键，避免主题包变成执行载体
-    forbidden = ('script', 'url', 'path', 'command', 'exec', 'shell')
     for section in (data, colors, typography, meta):
         if isinstance(section, dict):
             for key in section:
-                if any(token in str(key).lower() for token in forbidden):
+                if any(token in str(key).lower() for token in _FORBIDDEN_FIELD_TOKENS):
                     errors.append('禁止的字段: ' + str(key))
+
+
+def validate_theme_pack(data, existing_ids=None):
+    """校验用户主题包；返回 (palette, errors)。错误为空表示通过。"""
+    errors = []
+    # system 是“跟随系统”的保留 ID，不能作为用户主题 ID，否则导入后
+    # on_theme_change 会把它当跟随系统，主题实际无法选中。
+    existing_ids = set(existing_ids or THEMES.keys()) | {'system'}
+    if not isinstance(data, dict):
+        return None, ['主题包必须是 JSON 对象']
+    theme_id, mode = _validate_pack_identity(data, existing_ids, errors)
+    colors = _validate_colors(data, errors)
+    if colors is None:
+        return None, errors + ['colors 必须是对象']
+    typography = _validate_typography(data, errors)
+    meta = data.get('meta') or {}
+    if not isinstance(meta, dict):
+        errors.append('meta 必须是对象')
+        meta = {}
+    _validate_forbidden_fields(data, colors, typography, meta, errors)
     if errors:
         return None, errors
     return _palette(colors, is_dark=(mode != 'light'), name=str(data.get('name') or theme_id),

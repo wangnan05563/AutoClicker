@@ -35,6 +35,8 @@ Thumbs.db
 # 日志与缓存
 *.log
 .pytest_cache/
+.coverage
+coverage.xml
 
 # SonarQube 扫描临时目录
 .scannerwork/

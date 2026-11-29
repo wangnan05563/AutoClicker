@@ -52,6 +52,17 @@ def _mix(color, target, amount):
     return _hex(tuple(a[i] * (1 - amount) + b[i] * amount for i in range(3)))
 
 
+def _restore_contrast(on_primary, normalized, color):
+    """把派生色逐步拉回基色，直到与文字色达到 4.5:1；无解时保持原色。"""
+    if contrast_ratio(on_primary, color) >= 4.5:
+        return color
+    for step in range(1, 21):
+        trial = _mix(color, normalized, step / 20.0)
+        if contrast_ratio(on_primary, trial) >= 4.5:
+            return trial
+    return color
+
+
 def derive_states(accent, background):
     """返回 hover/pressed/soft 三档派生色；hover/pressed 向背景反差方向推进。"""
     normalized = normalize_hex(accent)
@@ -64,20 +75,9 @@ def derive_states(accent, background):
     on_primary = max(
         candidates,
         key=lambda c: min(contrast_ratio(c, color) for color in (normalized, hover, pressed)))
-    min_ratio = min(contrast_ratio(on_primary, color) for color in (normalized, hover, pressed))
     # 极端中间亮度仍不足 4.5:1 时，把 hover/pressed 拉回基色，优先保证可读性。
-    for key in ('hover', 'pressed'):
-        color = hover if key == 'hover' else pressed
-        if contrast_ratio(on_primary, color) >= 4.5:
-            continue
-        for step in range(1, 21):
-            trial = _mix(color, normalized, step / 20.0)
-            if contrast_ratio(on_primary, trial) >= 4.5:
-                if key == 'hover':
-                    hover = trial
-                else:
-                    pressed = trial
-                break
+    hover = _restore_contrast(on_primary, normalized, hover)
+    pressed = _restore_contrast(on_primary, normalized, pressed)
     return {
         'primary': normalized,
         'primary_hover': hover,

@@ -67,7 +67,7 @@ class RegionSelector:
 
         # 虚拟屏幕范围：负坐标显示器同样覆盖；Windows 再用 SetWindowPos 兜底。
         ox, oy, sw, sh = 0, 0, parent.winfo_screenwidth(), parent.winfo_screenheight()
-        primary_w, primary_h = sw, sh
+        primary_w = sw
         if IS_WINDOWS:
             try:
                 import ctypes
@@ -77,7 +77,6 @@ class RegionSelector:
                 sw = int(u.GetSystemMetrics(78))   # SM_CXVIRTUALSCREEN
                 sh = int(u.GetSystemMetrics(79))   # SM_CYVIRTUALSCREEN
                 primary_w = int(u.GetSystemMetrics(0)) or sw
-                primary_h = int(u.GetSystemMetrics(1)) or sh
             except Exception:
                 pass
         self.origin_x, self.origin_y = ox, oy
@@ -139,8 +138,6 @@ class RegionSelector:
         # 先隐藏遮罩，后台抓屏完成后再显示，避免把遮罩自身抓进 5×5 放大图。
         self.top.withdraw()
         if warmup:
-            # 启动期预热：建好完整控件树后立即销毁，避免首次取点时首次加载字体/控件类
-            # 造成主线程卡顿；不启动抓屏线程，也不会显示遮罩。
             self._finished = True
             self.top.destroy()
             return
@@ -356,10 +353,18 @@ class RegionSelector:
             return 'break'
         step = 10 if (getattr(event, 'state', 0) & 0x0001) else 1
         key = getattr(event, 'keysym', '')
-        dx = -step if key == 'Left' else step if key == 'Right' else 0
-        dy = -step if key == 'Up' else step if key == 'Down' else 0
+        dx = 0
+        if key == 'Left':
+            dx = -step
+        elif key == 'Right':
+            dx = step
+        dy = 0
+        if key == 'Up':
+            dy = -step
+        elif key == 'Down':
+            dy = step
         if not dx and not dy:
-            return 'break'
+            return None
         if self.selection is None:
             self.selection = picker.point_selection(
                 *getattr(self, 'cursor_abs', (self.origin_x, self.origin_y)),

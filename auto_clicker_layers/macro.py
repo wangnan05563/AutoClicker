@@ -22,6 +22,7 @@ MAX_SPEED = 2.0
 MIN_GAP_MS = 10
 BUTTONS = ('left', 'right', 'middle', 'double')
 KEY_ACTIONS = ('press', 'down', 'up')
+MACRO_JSON_SUFFIX = '.json'
 
 
 class MacroError(ValueError):
@@ -147,7 +148,7 @@ def save_macro(path, data):
     macro = validate_macro(data)
     directory = os.path.dirname(os.path.abspath(path))
     os.makedirs(directory, exist_ok=True)
-    fd, tmp_path = tempfile.mkstemp(prefix='.macro-', suffix='.json', dir=directory)
+    fd, tmp_path = tempfile.mkstemp(prefix='.macro-', suffix=MACRO_JSON_SUFFIX, dir=directory)
     handle = None
     try:
         handle = os.fdopen(fd, 'w', encoding='utf-8')
@@ -211,7 +212,7 @@ def format_duration(ms):
 
 def sanitize_macro_name(name, fallback=None):
     text = str(name or '').strip()
-    text = re.sub(r'[\\/:*?"<>|\\.]+', '_', text)
+    text = re.sub(r'[\\/:*?"<>|.]+', '_', text)
     text = re.sub(r'_+', '_', text).strip('._ ')
     if not text:
         text = fallback or ('macro-' + datetime.now().strftime('%Y%m%d-%H%M%S'))
@@ -220,7 +221,7 @@ def sanitize_macro_name(name, fallback=None):
 
 def unique_macro_path(directory, name):
     stem = sanitize_macro_name(name)
-    candidate = os.path.join(directory, stem + '.json')
+    candidate = os.path.join(directory, stem + MACRO_JSON_SUFFIX)
     if not os.path.exists(candidate):
         return candidate
     index = 2
@@ -237,7 +238,7 @@ def list_macros(directory):
         return []
     entries = []
     for name in os.listdir(directory):
-        if not name.lower().endswith('.json'):
+        if not name.lower().endswith(MACRO_JSON_SUFFIX):
             continue
         path = os.path.join(directory, name)
         try:
@@ -543,22 +544,21 @@ class MacroPlayer:
             self.wait(0.05)
         return not self._stop.is_set()
 
+    def _run_step(self, step):
+        if not self._pause_gate():
+            return False
+        if step['type'] == 'wait':
+            return self._wait_ms(step['ms'])
+        self.execute(step)
+        return not self._stop.is_set()
+
     def run(self):
         try:
             for loop_index in range(self.loop_count):
                 for step_index, step in enumerate(self.macro['steps']):
-                    if not self._pause_gate():
+                    if not self._run_step(step):
                         self._status = 'stopped'
                         return self._status
-                    if step['type'] == 'wait':
-                        if not self._wait_ms(step['ms']):
-                            self._status = 'stopped'
-                            return self._status
-                    else:
-                        self.execute(step)
-                        if self._stop.is_set():
-                            self._status = 'stopped'
-                            return self._status
                     if self.on_progress:
                         self.on_progress(loop_index, step_index, len(self.macro['steps']))
             self._status = 'finished'

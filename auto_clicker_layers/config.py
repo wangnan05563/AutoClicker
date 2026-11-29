@@ -64,21 +64,21 @@ def read_config(path):
     return value
 
 
-def normalize_config(config):
-    """补齐默认字段、profiles/current_profile、config_version 与 schedule 子字段。"""
-    if not isinstance(config, dict):
-        config = {}
-    had_theme_pack = 'theme_pack' in config
-    had_ui_mode = 'ui_mode' in config
-    was_empty = not config
+def _fill_defaults(config):
     for key, value in DEFAULT_CONFIG.items():
         if key not in config:
             config[key] = json.loads(json.dumps(value))
+
+
+def _normalize_ui_mode(config, had_ui_mode, was_empty):
     if not had_ui_mode and not was_empty:
         # 老用户默认保留全部能力；新装/空配置走 Simple。
         config['ui_mode'] = 'advanced'
     if config.get('ui_mode') not in ('simple', 'advanced'):
         config['ui_mode'] = 'simple'
+
+
+def _normalize_theme_and_version(config, had_theme_pack):
     if not had_theme_pack and config.get('theme_mode') in ('light', 'dark', 'system'):
         config['theme_pack'] = config['theme_mode']
     try:
@@ -86,10 +86,9 @@ def normalize_config(config):
             config['config_version'] = 2
     except (TypeError, ValueError):
         config['config_version'] = 2
-    if not isinstance(config.get('profiles'), dict):
-        config['profiles'] = {}
-    if 'current_profile' not in config:
-        config['current_profile'] = None
+
+
+def _normalize_schedule(config):
     sched = config.get('schedule')
     if not isinstance(sched, dict):
         sched = {}
@@ -98,6 +97,13 @@ def normalize_config(config):
     sched.setdefault('stop_after_min', 0)
     sched.setdefault('weekdays', [1, 2, 3, 4, 5])
     config['schedule'] = sched
+
+
+def _normalize_collections(config):
+    if not isinstance(config.get('profiles'), dict):
+        config['profiles'] = {}
+    if 'current_profile' not in config:
+        config['current_profile'] = None
     # M11：损坏的宏/多点结构不得在热键注册或列表构建时抛出异常
     if not isinstance(config.get('macro_hotkeys'), dict):
         config['macro_hotkeys'] = {}
@@ -105,6 +111,20 @@ def normalize_config(config):
         config['macro_recent'] = []
     if not isinstance(config.get('multi_points'), list):
         config['multi_points'] = []
+
+
+def normalize_config(config):
+    """补齐默认字段、profiles/current_profile、config_version 与 schedule 子字段。"""
+    if not isinstance(config, dict):
+        config = {}
+    had_theme_pack = 'theme_pack' in config
+    had_ui_mode = 'ui_mode' in config
+    was_empty = not config
+    _fill_defaults(config)
+    _normalize_ui_mode(config, had_ui_mode, was_empty)
+    _normalize_theme_and_version(config, had_theme_pack)
+    _normalize_schedule(config)
+    _normalize_collections(config)
     # M12：Esc 固定为急停，不能再作为启动热键
     if str(config.get('hotkey_start') or '').strip().lower() == 'esc':
         config['hotkey_start'] = 'f6'

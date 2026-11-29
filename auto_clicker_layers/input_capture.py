@@ -68,40 +68,52 @@ class InputCapture:
             self.error = '键盘监听不可用：%s' % exc
         return not self.error
 
-    def stop(self):
-        if not self._started:
-            return
-        self._stop.set()
-        if self._mouse_hook_thread is not None:
-            try:
-                import ctypes
+    def _stop_mouse_hook(self):
+        thread = self._mouse_hook_thread
+        try:
+            import ctypes
+            if thread is not None:
                 if self._mouse_hook_tid:
                     ctypes.windll.user32.PostThreadMessageW(
                         self._mouse_hook_tid, 0x0012, 0, 0)  # WM_QUIT
-                if self._mouse_hook_thread.is_alive():
-                    self._mouse_hook_thread.join(timeout=1.0)
-                if self._mouse_hook_handle:
-                    ctypes.windll.user32.UnhookWindowsHookEx(
-                        self._mouse_hook_handle)
-            except Exception:
-                pass
-            self._mouse_hook_thread = None
-            self._mouse_hook_handle = None
-            self._mouse_hook_tid = None
-            self._mouse_hook_callback = None
-        if self._kb_hook is not None:
-            try:
-                import keyboard
-                keyboard.unhook(self._kb_hook)
-            except Exception:
-                pass
-            self._kb_hook = None
+                if thread.is_alive():
+                    thread.join(timeout=1.0)
+            if self._mouse_hook_handle:
+                ctypes.windll.user32.UnhookWindowsHookEx(
+                    self._mouse_hook_handle)
+        except Exception:
+            pass
+        # 即使线程已提前退出也清理句柄/TID/回调，避免异常中断后留下陈旧引用。
+        self._mouse_hook_thread = None
+        self._mouse_hook_handle = None
+        self._mouse_hook_tid = None
+        self._mouse_hook_callback = None
+
+    def _stop_keyboard_hook(self):
+        if self._kb_hook is None:
+            return
+        try:
+            import keyboard
+            keyboard.unhook(self._kb_hook)
+        except Exception:
+            pass
+        self._kb_hook = None
+
+    def _stop_mouse_thread(self):
         if self._mouse_thread is not None and self._mouse_thread.is_alive():
             try:
                 self._mouse_thread.join(timeout=1.0)
             except RuntimeError:
                 pass
         self._mouse_thread = None
+
+    def stop(self):
+        if not self._started:
+            return
+        self._stop.set()
+        self._stop_mouse_hook()
+        self._stop_keyboard_hook()
+        self._stop_mouse_thread()
         try:
             if self._display is not None:
                 self._display.close()

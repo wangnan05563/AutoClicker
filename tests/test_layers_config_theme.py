@@ -182,6 +182,7 @@ class ThemePackTests(unittest.TestCase):
         cases = [
             dict(base, schema='bad'),
             dict(base, id='light'),
+            dict(base, id='system'),
             dict(base, id='A'),
             dict(base, mode='blue'),
             dict(base, colors={k: v for k, v in colors.items() if k != 'focus'}),

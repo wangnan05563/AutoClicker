@@ -52,7 +52,7 @@ def snap_point(x, y, bounds, monitor_rects=None, threshold=DEFAULT_SNAP_PX):
             (y, _axis_edges(top, bottom, monitor_rects, 'y'), 'y')):
         near = [edge for edge in edges if abs(edge - value) <= threshold]
         if near:
-            edge = min(near, key=lambda item: (abs(item - value), item))
+            edge = min(near, key=lambda item, value=value: (abs(item - value), item))
             if name == 'x':
                 x = edge
             else:
@@ -68,7 +68,7 @@ def point_selection(x, y, bounds, monitor_rects=None, threshold=DEFAULT_SNAP_PX)
 def rect_selection(x1, y1, x2, y2, bounds, monitor_rects=None,
                    threshold=DEFAULT_SNAP_PX, click_threshold=DEFAULT_CLICK_PX):
     """把拖拽起止点变成选区；位移不超过 click_threshold 时按单击取点。"""
-    left, top, right, bottom = _bounds(bounds)
+    _bounds(bounds)
     raw_dx = abs(int(x2) - int(x1))
     raw_dy = abs(int(y2) - int(y1))
     x1, y1 = snap_point(x1, y1, bounds, monitor_rects, threshold)
