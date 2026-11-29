@@ -1,57 +1,64 @@
-# Python
+# Python bytecode / packaging
 __pycache__/
 *.py[cod]
 *.egg-info/
 .eggs/
 *.egg
 
-# PyInstaller 自动生成的 spec（构建时由 build_exe.py 重新生成）
-/scripts/AutoClicker.spec
-
-# 机器相关的构建配置覆盖（含本机 Python 路径，不入库；模板见 config.build.local.example.json）
-/scripts/config.build.local.json
-
-# 虚拟环境
+# Virtual environments
 .venv/
 venv/
 env/
 
-# 构建版本号状态（每次构建递增，机器本地状态，不入库）
+# Local configuration and secrets
+.env
+/scripts/config.build.local.json
 /scripts/.build-version-state.json
 
-# 构建产物（release 下保留 dist 供分发，其余全部忽略）
-release/
+# Build outputs (root-anchored to avoid hiding nested source directories)
+/release/
+/build/
+/dist/
+/scripts/AutoClicker.spec
 
-# IDE / 编辑器
-.idea/
-.vscode/
+# Tests, coverage, and quality scans
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+coverage*.json
+htmlcov/
+.scannerwork/
+sonar-results/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.orig
 *.swp
+*.suo
 
-# 系统 / 工具
-.trae/
+# OS / editors
 .DS_Store
 Thumbs.db
+/.trae/
+.idea/
+.vscode/
 
-# 日志与缓存
-*.log
-.pytest_cache/
-.coverage
-coverage.xml
-
-# SonarQube 扫描临时目录
-.scannerwork/
-
-# 任务结果临时副本（Txxxxx_result.md 仅作本地归档，不入库）
+# Task result temporary copies (Txxxxx_result.md is local-only)
 /T*_result.md
 
-# 代理/助手工作目录（含个人数据，绝不入库）
-.workbuddy-ai/
-.workbuddy/
+# Assistant working directories (may contain personal data)
+/.workbuddy-ai/
+/.workbuddy/
 
-# 环境变量 / 密钥（含 GitHub Token，绝不入库）
-.env
+# Workspace cleanup audit and recovery quarantine
+/cleanup-logs/
+/.cleanup-quarantine/
 
-# ---------- 可重复构建产物（2026-11-16 统一收口）----------
-# PyInstaller 构建中间目录与输出目录（由 scripts/build_exe.py 重建）；release/ 已在上方单独忽略
-build/
-dist/
+# Documentation evidence must remain trackable
+!docs/evidence/
+!docs/evidence/**

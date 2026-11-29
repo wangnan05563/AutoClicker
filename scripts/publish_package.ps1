@@ -305,13 +305,13 @@ try {
     $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
     try {
         $entryName = if ([string]$config.build.package_mode -eq 'onedir') { "$appName/$exeName" } else { $exeName }
-        $entry = $zip.Entries | Where-Object { $_.FullName -eq $entryName } | Select-Object -First 1
+        $entry = $zip.Entries | Where-Object { $_.FullName.Replace('\', '/') -eq $entryName } | Select-Object -First 1
         if ($null -eq $entry) { throw "发布包内缺少 $entryName。" }
         $minBytes = $config.verification.min_exe_size_mb * 1MB
         if ([string]$config.build.package_mode -eq 'onedir') {
-            $hasInternal = $zip.Entries | Where-Object { $_.FullName -like "$appName/_internal/*" } | Select-Object -First 1
+            $hasInternal = $zip.Entries | Where-Object { $_.FullName.Replace('\', '/') -like "$appName/_internal/*" } | Select-Object -First 1
             if ($null -eq $hasInternal) { throw "发布包内缺少 $appName/_internal 依赖目录。" }
-            $appBytes = ($zip.Entries | Where-Object { $_.FullName -like "$appName/*" } |
+            $appBytes = ($zip.Entries | Where-Object { $_.FullName.Replace('\', '/') -like "$appName/*" } |
                 Measure-Object -Property Length -Sum).Sum
             if ([double]$appBytes -lt $minBytes) {
                 throw "发布包内 $appName 目录体积异常（$($appBytes) 字节），打包可能不完整。"

@@ -4,7 +4,7 @@
 |---|---|
 | 产品 | AutoClicker 桌面自动点击 / 值守工具 |
 | 文档版本 | v2.0 |
-| 需求基线 | `docs/GitHub同款产品调研与优化需求-v3-20261121.md`（v3，40 条） |
+| 需求基线 | `docs/产品调研与优化需求-v3.md`（v3，40 条） |
 | 目标版本 | R1 → 2.1.0｜R2 → 2.2.0｜R3 → 3.0.0（版本号为建议，最终以发布计划为准） |
 | 技术基线 | Python 3 + tkinter/ttk，PyInstaller（onedir 优先，onefile 便携备选），NSIS 安装包 |
 | 平台 | Windows 10/11 x64；银河麒麟 V10 SP1 x86_64 / arm64 |
@@ -823,10 +823,10 @@ FR-11、FR-12、FR-18、FR-19、FR-20、FR-21、FR-22、FR-23、FR-32、FR-40。
 
 ## 附录 D：参考资料
 
-- `docs/GitHub同款产品调研与优化需求-v3-20261121.md`（v3 需求基线）
+- `docs/产品调研与优化需求-v3.md`（v3 需求基线）
 - v1.0 PRD（已清理，git 历史可查）
 - 旧版 V2.1/V2.2 回归报告（已清理，git 历史可查）
-- `docs/启动性能-AC16硬约束结论-20261126.md`、`docs/启动性能-签名与Defender实测-20261126.md`、`docs/视觉规范与UI框架评估.md`
+- `docs/验收报告-AC16-启动性能.md`、`docs/视觉规范与UI框架评估.md`
 - `docs/需求变更评审机制.md`
 - `auto_clicker_py3.py`、`auto_clicker_layers/`、`scripts/config.build.json`
 - https://github.com/Blur009/Blur-AutoClicker

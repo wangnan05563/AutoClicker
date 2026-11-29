@@ -91,7 +91,7 @@ python scripts/build_exe.py
 - [诊断包格式与脱敏边界](docs/诊断包格式.md)（检查项、zip 结构、隐私边界）
 - [运行台状态与今日统计](docs/运行台统计.md)（状态颜色、统计字段、原子落盘与隐私边界）
 - [取点遮罩与坐标精度](docs/取点遮罩与坐标精度.md)（交互、吸附规则、多显示器、性能与抓屏降级）
-- [录制回放 MVP](docs/录制回放MVP.md)（宏 JSON、录制/回放、异常恢复与验收）
+- [录制回放 MVP](docs/录制回放-MVP设计.md)（宏 JSON、录制/回放、异常恢复与验收）
 - [Wayland 降级说明](docs/Wayland降级说明.md)（Linux 建议使用 X11 会话；Wayland 下的限制与降级路径）
 
 > Linux 说明：模拟输入与全局热键在 **X11 会话**下工作正常。程序启动会检测 `XDG_SESSION_TYPE`；纯 Wayland 会话下会显示顶部横幅、禁用「启动」与「测试点击」，并提示切换到 X11 或安装 `ydotool` 并启动 `ydotoold`（已接入 ydotool 后端）。详见上方降级说明。
