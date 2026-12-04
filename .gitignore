@@ -12,6 +12,8 @@ env/
 
 # Local configuration and secrets
 .env
+.env.*
+!.env.example
 /scripts/config.build.local.json
 /scripts/.build-version-state.json
 
@@ -35,6 +37,7 @@ sonar-results/
 
 # Logs and temporary files
 *.log
+*.log.*
 *.tmp
 *.bak
 *.orig
