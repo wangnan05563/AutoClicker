@@ -102,4 +102,4 @@
 ## 8. 参考
 
 - `docs/PRD-AutoClicker-v2.0.md` §1.1、§14 风险表（ttk 主题能力上限）。
-- DPI/主题实测见 `docs/验收报告-005-Windows兼容性.md`；托盘深色目视仍缺（见 `docs/验收报告-005-安全合规.md` AC-30）。
+- DPI/主题实测见 `docs/验收报告-Windows兼容性.md`；托盘深色目视仍缺（见 `docs/验收报告-安全合规.md` AC-30）。
