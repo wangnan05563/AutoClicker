@@ -1,0 +1,211 @@
+{
+ "generated_at": "2026-12-07T09:13:34",
+ "app_version": null,
+ "scales": [
+  {
+   "label": "100%",
+   "requested_scale": 1.333,
+   "effective_scale": 1.3320222877745,
+   "font_pt": 9,
+   "logical": [
+    1024,
+    768
+   ],
+   "pages": {
+    "run": {
+     "req_w": 654,
+     "req_h": 424,
+     "canvas_w": 829,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": false
+    },
+    "rules": {
+     "req_w": 841,
+     "req_h": 1283,
+     "canvas_w": 829,
+     "w_overflow_at_default_window": true,
+     "v_scrollable": true
+    },
+    "records": {
+     "req_w": 700,
+     "req_h": 749,
+     "canvas_w": 829,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "settings": {
+     "req_w": 1162,
+     "req_h": 507,
+     "canvas_w": 829,
+     "w_overflow_at_default_window": true,
+     "v_scrollable": false
+    }
+   },
+   "themes": {
+    "跟随系统": "#ffffff",
+    "晨曦（浅色）": "#ffffff",
+    "深空（深色）": "#212529",
+    "高对比": "#000000",
+    "海洋蓝": "#071b26",
+    "暖沙": "#f6efe4"
+   },
+   "build_errors": [],
+   "pass": true,
+   "temp_home": "C:\\PYFIX_~4\\autoclicker_compat_btjo8ub4"
+  },
+  {
+   "label": "125%",
+   "requested_scale": 1.667,
+   "effective_scale": 1.6662566625666255,
+   "font_pt": 9,
+   "logical": [
+    1024,
+    768
+   ],
+   "pages": {
+    "run": {
+     "req_w": 737,
+     "req_h": 468,
+     "canvas_w": 981,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": false
+    },
+    "rules": {
+     "req_w": 1017,
+     "req_h": 1394,
+     "canvas_w": 981,
+     "w_overflow_at_default_window": true,
+     "v_scrollable": true
+    },
+    "records": {
+     "req_w": 831,
+     "req_h": 806,
+     "canvas_w": 981,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "settings": {
+     "req_w": 1358,
+     "req_h": 557,
+     "canvas_w": 981,
+     "w_overflow_at_default_window": true,
+     "v_scrollable": true
+    }
+   },
+   "themes": {
+    "跟随系统": "#ffffff",
+    "晨曦（浅色）": "#ffffff",
+    "深空（深色）": "#212529",
+    "高对比": "#000000",
+    "海洋蓝": "#071b26",
+    "暖沙": "#f6efe4"
+   },
+   "build_errors": [],
+   "pass": true,
+   "temp_home": "C:\\PYFIX_~4\\autoclicker_compat_axsgsyij"
+  },
+  {
+   "label": "150%",
+   "requested_scale": 2.0,
+   "effective_scale": 1.9980334316617503,
+   "font_pt": 9,
+   "logical": [
+    1024,
+    768
+   ],
+   "pages": {
+    "run": {
+     "req_w": 834,
+     "req_h": 515,
+     "canvas_w": 981,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "rules": {
+     "req_w": 1193,
+     "req_h": 1533,
+     "canvas_w": 981,
+     "w_overflow_at_default_window": true,
+     "v_scrollable": true
+    },
+    "records": {
+     "req_w": 962,
+     "req_h": 932,
+     "canvas_w": 981,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "settings": {
+     "req_w": 1652,
+     "req_h": 621,
+     "canvas_w": 981,
+     "w_overflow_at_default_window": true,
+     "v_scrollable": true
+    }
+   },
+   "themes": {
+    "跟随系统": "#ffffff",
+    "晨曦（浅色）": "#ffffff",
+    "深空（深色）": "#212529",
+    "高对比": "#000000",
+    "海洋蓝": "#071b26",
+    "暖沙": "#f6efe4"
+   },
+   "build_errors": [],
+   "pass": true,
+   "temp_home": "C:\\PYFIX_~4\\autoclicker_compat_5pu03nqw"
+  },
+  {
+   "label": "200%",
+   "requested_scale": 2.667,
+   "effective_scale": 2.6719263642340563,
+   "font_pt": 9,
+   "logical": [
+    1024,
+    768
+   ],
+   "pages": {
+    "run": {
+     "req_w": 1027,
+     "req_h": 612,
+     "canvas_w": 1,
+     "w_overflow_at_default_window": true,
+     "v_scrollable": true
+    },
+    "rules": {
+     "req_w": 1457,
+     "req_h": 1780,
+     "canvas_w": 1,
+     "w_overflow_at_default_window": true,
+     "v_scrollable": true
+    },
+    "records": {
+     "req_w": 1163,
+     "req_h": 1146,
+     "canvas_w": 1,
+     "w_overflow_at_default_window": true,
+     "v_scrollable": true
+    },
+    "settings": {
+     "req_w": 2142,
+     "req_h": 727,
+     "canvas_w": 1,
+     "w_overflow_at_default_window": true,
+     "v_scrollable": true
+    }
+   },
+   "themes": {
+    "跟随系统": "#ffffff",
+    "晨曦（浅色）": "#ffffff",
+    "深空（深色）": "#212529",
+    "高对比": "#000000",
+    "海洋蓝": "#071b26",
+    "暖沙": "#f6efe4"
+   },
+   "build_errors": [],
+   "pass": true,
+   "temp_home": "C:\\PYFIX_~4\\autoclicker_compat_joipk9r1"
+  }
+ ],
+ "all_pass": true
+}
