@@ -65,3 +65,8 @@ Thumbs.db
 # Documentation evidence must remain trackable
 !docs/evidence/
 !docs/evidence/**
+
+# Evidence artifacts are tracked intentionally; ignore only transient scratch files
+docs/evidence/**/*.tmp
+docs/evidence/**/latest.json
+
