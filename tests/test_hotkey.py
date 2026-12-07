@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """T06151 热键解析与探测单测。"""
 import os
+import queue
 import sys
 import unittest
 
@@ -45,6 +46,46 @@ class HotkeyTests(unittest.TestCase):
         occupied, reason = hotkey.probe_windows_hotkey('ctrl+')
         self.assertFalse(occupied)
         self.assertTrue(reason)
+
+
+class CoreHotkeyAnnotationTests(unittest.TestCase):
+    """AC-03：注册失败信息必须指出是哪个键，供设置页与诊断中心展示。"""
+
+    class _Kb:
+        def __init__(self, failing):
+            self.failing = failing
+
+        def add_hotkey(self, key, action):
+            if key == self.failing:
+                raise RuntimeError('组合键已被其他程序占用（WinError 1409）')
+
+    def _app(self):
+        import auto_clicker_py3 as app_module
+        app = object.__new__(app_module.AutoClicker)
+        app._hotkey_queue = queue.Queue()
+        app._hk_keys = []
+        return app
+
+    def test_start_key_failure_names_key(self):
+        app = self._app()
+        with self.assertRaises(RuntimeError) as ctx:
+            app._register_core_hotkeys(self._Kb('f6'), 'f6', 'f8')
+        self.assertIn('启动键 f6', str(ctx.exception))
+        self.assertIn('WinError 1409', str(ctx.exception))
+        self.assertEqual(app._hk_keys, [])
+
+    def test_emergency_key_failure_names_key(self):
+        app = self._app()
+        with self.assertRaises(RuntimeError) as ctx:
+            app._register_core_hotkeys(self._Kb('f8'), 'f6', 'f8')
+        self.assertIn('紧急停止键 f8', str(ctx.exception))
+        self.assertEqual(app._hk_keys, ['f6'])
+
+    def test_success_keeps_key_order(self):
+        app = self._app()
+        reserved = app._register_core_hotkeys(self._Kb(''), 'f6', 'f8')
+        self.assertEqual(app._hk_keys, ['f6', 'f8', 'esc'])
+        self.assertEqual(reserved, {'f6', 'f8', 'esc'})
 
 
 if __name__ == '__main__':

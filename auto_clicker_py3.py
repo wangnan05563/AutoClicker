@@ -5101,14 +5101,20 @@ class AutoClicker:
         return {}, ['macro_hotkeys 配置损坏（应为对象）']
 
     def _register_core_hotkeys(self, kb, start_k, emer_k):
-        kb.add_hotkey(start_k, lambda: self._hotkey_queue.put('toggle'))
-        self._hk_keys.append(start_k)
-        kb.add_hotkey(emer_k, lambda: self._hotkey_queue.put('emergency'))
-        self._hk_keys.append(emer_k)
+        # AC-03：失败信息必须带上是哪个键，诊断中心才能指出冲突键
+        def bind(key, action, label):
+            try:
+                kb.add_hotkey(key, action)
+            except Exception as exc:
+                raise RuntimeError(
+                    "%s %s 注册失败：%s" % (label, key, exc)) from exc
+            self._hk_keys.append(key)
+
+        bind(start_k, lambda: self._hotkey_queue.put('toggle'), '启动键')
+        bind(emer_k, lambda: self._hotkey_queue.put('emergency'), '紧急停止键')
         # M12：emer_k 本身就是 esc 时不再重复注册固定 Esc
         if emer_k.lower() != 'esc':
-            kb.add_hotkey('esc', lambda: self._hotkey_queue.put('emergency'))
-            self._hk_keys.append('esc')
+            bind('esc', lambda: self._hotkey_queue.put('emergency'), '紧急停止键')
         return {start_k.lower(), emer_k.lower(), 'esc'}
 
     def _register_macro_hotkeys(self, kb, raw_macro_hotkeys, reserved):
