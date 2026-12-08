@@ -6,7 +6,7 @@
       --json memory_report.json --max-growth-mb 50
 
 退出码：0 = 采样完成且增长未超过阈值；1 = 超过阈值/目标退出；2 = 参数或平台错误。
-不依赖 psutil：Windows 用 GetProcessMemoryInfo，Linux 读 /proc/<pid>/status，macOS 用 ps。
+不依赖 psutil：Windows 用 GetProcessMemoryInfo，Linux 读 /proc/<pid>/status，macOS 及其他 POSIX 用 ps。
 """
 import argparse
 import ctypes
@@ -82,7 +82,11 @@ def read_rss_bytes(pid):
     return None
 
 
-def _darwin_pid_exists(pid):
+def _ps_pid_exists(pid):
+    """通过 ps 查询进程是否存在（macOS 与其他 POSIX 平台通用）。
+
+    相比向目标进程发送 signal 0，只读查询不会触碰目标进程，安全性更高。
+    """
     try:
         result = subprocess.run(['ps', '-p', str(int(pid))],
                                 stdout=subprocess.DEVNULL,
@@ -104,15 +108,9 @@ def pid_exists(pid):
     if system == 'linux':
         return os.path.isdir('/proc/%d' % int(pid))
     if system == 'darwin':
-        return _darwin_pid_exists(pid)
-    # 其他 POSIX 平台兜底；signal 0 只做存在性探测，不真正发信号。
-    try:
-        os.kill(int(pid), 0)
-        return True
-    except PermissionError:
-        return True
-    except (ValueError, OSError, OverflowError, TypeError):
-        return False
+        return _ps_pid_exists(pid)
+    # 其他 POSIX 平台兜底：同样走 ps 只读查询，避免向目标进程发送信号。
+    return _ps_pid_exists(pid)
 
 
 def _collect_samples(pid, duration, interval):
