@@ -1,0 +1,64 @@
+{
+ "generatedAt": "2026-12-08T22:45:00+08:00",
+ "projectKey": "AutoClicker",
+ "analysisTaskId": "0ffc589f-b991-4d06-a069-f6ca336416fa",
+ "analysisTime": "2026-12-08T22:43:07+08:00",
+ "openIssues": 0,
+ "measures": {
+  "coverage": "33.0",
+  "complexity": "2595",
+  "reliability_rating": "1.0",
+  "code_smells": "0",
+  "duplicated_lines_density": "0.2",
+  "security_rating": "1.0",
+  "new_coverage": "36.6 (new code)",
+  "violations": "0",
+  "sqale_rating": "1.0",
+  "bugs": "0",
+  "new_violations": "0 (new code)",
+  "cognitive_complexity": "2927",
+  "ncloc": "11855",
+  "vulnerabilities": "0",
+  "new_security_hotspots_reviewed": "0.0 (new code)",
+  "new_duplicated_lines_density": "0.12557 (new code)"
+ },
+ "qualityGate": {
+  "status": "ERROR",
+  "conditions": [
+   {
+    "status": "ERROR",
+    "metricKey": "new_coverage",
+    "comparator": "LT",
+    "errorThreshold": "80",
+    "actualValue": "36.6"
+   },
+   {
+    "status": "OK",
+    "metricKey": "new_duplicated_lines_density",
+    "comparator": "GT",
+    "errorThreshold": "3",
+    "actualValue": "0.12557"
+   },
+   {
+    "status": "ERROR",
+    "metricKey": "new_security_hotspots_reviewed",
+    "comparator": "LT",
+    "errorThreshold": "100",
+    "actualValue": "0.0"
+   },
+   {
+    "status": "OK",
+    "metricKey": "new_violations",
+    "comparator": "GT",
+    "errorThreshold": "0",
+    "actualValue": "0"
+   }
+  ],
+  "ignoredConditions": false,
+  "period": {
+   "mode": "PREVIOUS_VERSION",
+   "date": "2026-11-14T17:10:01+0800"
+  },
+  "caycStatus": "compliant"
+ }
+}
