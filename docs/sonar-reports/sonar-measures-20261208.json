@@ -3,6 +3,14 @@
  "projectKey": "AutoClicker",
  "analysisTaskId": "9ef98939-3a3c-40ca-b319-bb2f6aada9f7",
  "analysisTime": "2026-12-09T04:08:54+08:00",
+ "build": {
+  "version": "2.0.2",
+  "buildId": "20261209-002",
+  "artifact": "release/dist/AutoClicker/AutoClicker.exe",
+  "sizeBytes": 5044030,
+  "artifactDirMb": 44.69,
+  "smoke": "WMI 启动后持续存活 50s+（39MB → 52MB 稳定），手动结束"
+ },
  "openIssues": 0,
  "measures": {
   "coverage": "84.4",

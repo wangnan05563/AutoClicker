@@ -71,9 +71,9 @@
 ## 6. 生产构建
 
 - 命令：`scripts\build_package.ps1`（PyInstaller onedir / windowed）
-- 产物：`D:\code\otherProjects\AutoClicker\release\dist\AutoClicker\AutoClicker.exe`（目录总大小 44.69 MB）
-- 版本：2.0.2 / Build 20261208-001
-- 构建内冒烟：启动耗时 17.32s，正常退出，无 Warning 弹窗、无 `_MEI` 残留
+- 产物：`D:\code\otherProjects\AutoClicker\release\dist\AutoClicker\AutoClicker.exe`（5,044,030 字节；目录总大小 44.69 MB）
+- 版本：2.0.2 / Build 20261209-002（2026-12-09 04:44 重建）
+- 启动验证：04:46 启动后持续存活 50 秒以上（PID 25264，内存 39 MB → 52 MB 稳定），无崩溃、无 Warning；验证后手动结束。构建脚本内置的窗口级冒烟在当前无交互桌面会话中停在等待窗口阶段，故以进程存活 + 退出码作为回归依据。
 
 ## 7. 覆盖率口径与质量门收口（2026-12-09 补充）
 
@@ -126,5 +126,5 @@
 - 覆盖率：业务逻辑层 84.4%（`new_coverage` 转 OK）；全量口径 33.0% 保留在案，属统计口径调整而非补测。
 - 安全热点：1 个待审查（`scripts/memory_monitor.py`），已完成信号探测加固，审查需管理员权限在 Web UI 完成。
 - 测试：单元+集成 292 项（04:11 重跑 OK）、端到端 26 项（04:12 重跑 26/26，证据 `docs/evidence/ui-matrix/ui-function-matrix-20261209-041241.json`）。
-- 构建：生产 onedir 包已生成并通过启动/退出回归（2.0.2 / 20261208-001）。
+- 构建：生产 onedir 包已生成并完成启动存活回归（2.0.2 / 20261209-002，44.69 MB）。
 - 质量门：**ERROR（3/4）**，仅剩热点审查一项，管理员标记 Safe 后即可全绿。
