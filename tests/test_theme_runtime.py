@@ -100,11 +100,16 @@ class ThemeRuntimeSafetyTests(unittest.TestCase):
             '_icon_stop': 'old-stop',
             '_icon_target': 'old-target',
         }
+        kinds = {
+            '_icon_play': 'play',
+            '_icon_stop': 'stop',
+            # T08731：测试点击语义为手形点按，不再是旧 target 图标
+            '_icon_target': 'touch_app',
+        }
         for icon_attr, old, _new in observations:
             # configure 执行时，旧的 Python 引用仍然存在；执行后才替换。
             self.assertEqual(old, old_values[icon_attr])
-            self.assertEqual(
-                getattr(app, icon_attr), 'new-' + icon_attr.split('_')[-1])
+            self.assertEqual(getattr(app, icon_attr), 'new-' + kinds[icon_attr])
 
     def test_button_color_tcl_error_does_not_abort_icon_update(self):
         app = self._new_app()

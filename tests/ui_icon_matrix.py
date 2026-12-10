@@ -320,6 +320,11 @@ def case_icon_coverage(ctx):
         if not info or info['icon'] != icon:
             wrong.append((button.cget('text'), info and info['icon'], icon))
     ctx.check(not wrong, '语义图标不符合预期：%s' % wrong)
+    # 主题重着色会直接 configure(image=...)，必须仍与登记的语义一致
+    entry = app._icon_ui._entries[app.test_btn]
+    expected = app.make_icon('touch_app', entry.size, entry.color)
+    ctx.check(str(app.test_btn.cget('image')) == str(expected),
+              '测试点击按钮实际渲染的不是 touch_app（被旧 target 图标覆盖）')
     return '%d 个按钮全部图标化（compound=none、无未映射、均带 Tooltip）；主操作/导航语义抽查通过' % len(buttons)
 
 
@@ -363,6 +368,11 @@ def case_tooltip(ctx):
         win = ctx.window_bbox()
         ctx.check(tip_bbox[0] >= 0 and tip_bbox[1] >= 0,
                   'Tooltip 定位越界：%s' % (tip_bbox,))
+        b_bbox = (button.winfo_rootx(), button.winfo_rooty(),
+                  button.winfo_width(), button.winfo_height())
+        overlap_y = not (tip_bbox[1] + tip_bbox[3] <= b_bbox[1]
+                         or tip_bbox[1] >= b_bbox[1] + b_bbox[3])
+        ctx.check(not overlap_y, 'Tooltip 盖住了正在悬浮的按钮')
         ctx.shot('02-hover-tooltip', extras=[tip._tip])
         # 悬浮提示不能抢焦点/改变窗口尺寸
         ctx.check(root.winfo_width() == win[2] and root.winfo_height() == win[3],
@@ -553,6 +563,8 @@ def case_dpi_and_sizes(ctx):
               '导航图标尺寸未按 DPI 缩放：%d' % nav_info['size'])
     clicked = app.start_btn.cget('width')
     ctx.check(int(clicked) >= 56, '主操作按钮宽度未按像素设置：%s' % clicked)
+    area_w = int(app.set_area_btn.cget('width'))
+    ctx.check(area_w >= 30, '行内「设置区域」按钮可点击面积过小：%s' % area_w)
     return '主操作图标 %dpx、导航 %dpx（DPI 比 %.2f），按钮为固定像素尺寸' % (
         info['size'], nav_info['size'], ratio)
 

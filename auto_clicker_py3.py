@@ -1031,7 +1031,7 @@ class AutoClicker:
         icon_specs = (
             ('start_btn', '_icon_play', 'play', 20, 'success'),
             ('stop_btn', '_icon_stop', 'stop', 20, 'danger'),
-            ('test_btn', '_icon_target', 'target', 16, 'primary'),
+            ('test_btn', '_icon_target', 'touch_app', 16, 'primary'),
         )
         if not getattr(self, '_icons_ready', False):
             return
@@ -1124,6 +1124,15 @@ class AutoClicker:
             try:
                 button.configure(width=int(round(base_w * dpi)),
                                  height=int(round(40 * dpi)))
+            except Exception:
+                pass
+        # 规则页「设置区域」是行内次操作，图标化后仅剩 18px 图标，
+        # 固定为 34×30 保证可点击面积（T08731 视觉复核）。
+        area_btn = getattr(self, 'set_area_btn', None)
+        if area_btn is not None and controller.describe(area_btn) is not None:
+            try:
+                area_btn.configure(width=int(round(34 * dpi)),
+                                   height=int(round(30 * dpi)))
             except Exception:
                 pass
 

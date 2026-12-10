@@ -484,9 +484,17 @@ class TooltipManager(object):
             x = px + 14
             if x + width + 8 > screen_w:
                 x = max(8, px - width - 14)
-            y = py + 20
+            x = max(8, min(x, screen_w - width - 8))
+            # 优先贴在控件上方/下方，避免提示框盖住正在悬浮的按钮本身。
+            wx = widget.winfo_rootx()
+            wy = widget.winfo_rooty()
+            ww = widget.winfo_width()
+            wh = widget.winfo_height()
+            y = wy - height - 8
+            if y < 8:
+                y = wy + wh + 8
             if y + height + 8 > screen_h:
-                y = max(8, py - height - 12)
+                y = max(8, min(py - height - 12, screen_h - height - 8))
             self._tip.geometry('+%d+%d' % (int(x), int(y)))
             self._tip.deiconify()
             self._tip.lift()
