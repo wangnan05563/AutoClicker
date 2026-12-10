@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-10T21:34:51",
+ "generated_at": "2026-12-10T22:16:44",
  "task": "T08731",
  "app_version": "2.0.2",
  "build_id": "20261209-002",
  "python": "3.14.3",
- "temp_home": "C:\\PYFIX_~4\\autoclicker_icon_ui_48mve3ww",
+ "temp_home": "C:\\PYFIX_~4\\autoclicker_icon_ui_crzjkij6",
  "icon_stats": {
   "iconized": 66,
   "unmapped": [],
@@ -21,7 +21,7 @@
   "total": 8,
   "passed": 8,
   "failed": 0,
-  "checks": 47
+  "checks": 48
  },
  "cases": {
   "window_compact": {
@@ -29,7 +29,7 @@
    "title": "初始窗口紧凑且底部条不裁切",
    "status": "PASS",
    "checks": 6,
-   "elapsed_ms": 213.0,
+   "elapsed_ms": 186.1,
    "evidence": "窗口 920x648（旧 1000x720，面积 -17.2%），最小 840x600，DPI 比 1.00",
    "error": ""
   },
@@ -38,7 +38,7 @@
    "title": "全部按钮图标化/无文字/有 Tooltip",
    "status": "PASS",
    "checks": 9,
-   "elapsed_ms": 6.3,
+   "elapsed_ms": 4.3,
    "evidence": "63 个按钮全部图标化（compound=none、无未映射、均带 Tooltip）；主操作/导航语义抽查通过",
    "error": ""
   },
@@ -47,7 +47,7 @@
    "title": "悬浮提示内容与显示时机",
    "status": "PASS",
    "checks": 8,
-   "elapsed_ms": 766.5,
+   "elapsed_ms": 654.6,
    "evidence": "Tooltip 380ms 延迟出现、标题/描述正确、离开即隐藏、不改变窗口尺寸",
    "error": ""
   },
@@ -56,7 +56,7 @@
    "title": "点击缩放动画与复原",
    "status": "PASS",
    "checks": 8,
-   "elapsed_ms": 980.0,
+   "elapsed_ms": 727.6,
    "evidence": "按下图标缩至 80% 并复原；导航/测试按钮同样有反馈，禁用按钮不误触；暂停↔继续换图标",
    "error": ""
   },
@@ -65,7 +65,7 @@
    "title": "主题切换图标重着色",
    "status": "PASS",
    "checks": 4,
-   "elapsed_ms": 1486.5,
+   "elapsed_ms": 1145.6,
    "evidence": "深/浅主题切换后图标按语义色重渲染（导航选中态保持反白）",
    "error": ""
   },
@@ -74,7 +74,7 @@
    "title": "四页关键界面截图",
    "status": "PASS",
    "checks": 4,
-   "elapsed_ms": 1551.0,
+   "elapsed_ms": 1294.6,
    "evidence": "运行台/规则/记录/设置四页截图完成，页面内按钮全部图标化",
    "error": ""
   },
@@ -82,8 +82,8 @@
    "id": "dialogs",
    "title": "四类弹窗按钮图标化",
    "status": "PASS",
-   "checks": 5,
-   "elapsed_ms": 5260.7,
+   "checks": 6,
+   "elapsed_ms": 3634.3,
    "evidence": "诊断/向导/启动确认/结束摘要四类弹窗按钮均图标化（4/5/2/3 个/窗口）",
    "error": ""
   },
@@ -112,5 +112,5 @@
   "09-dialog-start-confirm.png",
   "10-dialog-end-summary.png"
  ],
- "dir": "D:\\code\\AutoClicker\\docs\\evidence\\icon-ui\\icon-ui-20261210-213443"
+ "dir": "D:\\code\\AutoClicker\\docs\\evidence\\icon-ui\\icon-ui-20261210-221636"
 }

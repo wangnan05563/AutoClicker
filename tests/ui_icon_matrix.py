@@ -11,7 +11,7 @@
 - 可选 --json 结果文件（含全部断言与截图路径）。
 
 设计要点：隔离 HOME/宏目录，输入后端打桩（不会真实点击桌面），窗口真实显示后
-用 PIL ImageGrab 抓取窗口区域；每项断言独立计分，单项失败不中断后续用例。
+用 PrintWindow 抓取窗口位图（锁屏/远程断开也能用）；每项断言独立计分，单项失败不中断后续用例。
 """
 import argparse
 import ctypes
@@ -488,6 +488,12 @@ def case_dialogs(ctx):
         buttons = _buttons(win)
         ctx.check(buttons and all(_button_image(b) for b in buttons),
                   '向导窗口存在未图标化按钮')
+        footer = [b for b in buttons
+                  if iconmod.normalize_label(b.cget('text')) in ('跳过（推荐安全）', '上一步', '下一步')]
+        bottom = win.winfo_rooty() + win.winfo_height()
+        ctx.check(len(footer) == 3 and all(
+            b.winfo_rooty() + b.winfo_height() <= bottom for b in footer),
+            '向导底部按钮被裁出窗口（图标按钮更高导致 footer 溢出）')
         ctx.shot('08-dialog-wizard', widget=win)
         results.append('%d' % len(buttons))
         app._close_wizard()

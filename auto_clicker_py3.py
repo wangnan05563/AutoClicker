@@ -3440,6 +3440,12 @@ class AutoClicker:
             else:
                 frame.pack_forget()
         self._wizard_step_var.set("步骤 %d / 3" % self._wizard_step)
+        canvas = getattr(self, '_wizard_canvas', None)
+        if canvas is not None:
+            try:
+                canvas.yview_moveto(0)
+            except Exception:
+                pass
         try:
             self._wizard_back_btn.configure(
                 state='normal' if self._wizard_step > 1 else 'disabled')
@@ -3622,8 +3628,13 @@ class AutoClicker:
         win = tk.Toplevel(self.root)
         self._wizard_window = win
         win.title("首启向导 · AutoClicker")
-        win.geometry("820x680")
-        win.minsize(760, 640)
+        # T08731：向导高度按屏幕收敛（1280x720 下 680 高会把底部按钮裁掉），
+        # 内容区改为可滚动，底部「上一步/下一步/跳过」始终可见。
+        _sw, _sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+        _wiz_w = max(640, min(820, _sw - 80))
+        _wiz_h = max(500, min(680, _sh - 120))
+        win.geometry("%dx%d" % (_wiz_w, _wiz_h))
+        win.minsize(min(760, _wiz_w), min(520, _wiz_h))
         win.configure(bg=pal['bg'])
         win.transient(self.root)
         win.protocol("WM_DELETE_WINDOW", self._onboarding_skip)
@@ -3640,8 +3651,42 @@ class AutoClicker:
         tk.Label(header, textvariable=self._wizard_step_var, bg=pal['primary'],
                  fg=pal['on_primary'], font=('微软雅黑', 9, 'bold')).pack(anchor=tk.E)
 
-        host = tk.Frame(win, bg=pal['bg'])
-        host.grid(row=1, column=0, sticky='nsew')
+        # 内容区可滚动：窗口高度不足时只滚正文，底部按钮固定可见（T08731）。
+        body = tk.Frame(win, bg=pal['bg'])
+        body.grid(row=1, column=0, sticky='nsew')
+        body.grid_rowconfigure(0, weight=1)
+        body.grid_columnconfigure(0, weight=1)
+        canvas = tk.Canvas(body, bg=pal['bg'], highlightthickness=0, bd=0)
+        vbar = ttk.Scrollbar(body, orient='vertical', command=canvas.yview)
+        canvas.configure(yscrollcommand=vbar.set)
+        canvas.grid(row=0, column=0, sticky='nsew')
+        vbar.grid(row=0, column=1, sticky='ns')
+        vbar.grid_remove()
+        host = tk.Frame(canvas, bg=pal['bg'])
+        host_id = canvas.create_window((0, 0), window=host, anchor='nw')
+
+        def _sync_wizard_scroll(_event=None):
+            try:
+                need = host.winfo_reqheight() > canvas.winfo_height() + 1
+                if need:
+                    if not vbar.winfo_ismapped():
+                        vbar.grid()
+                elif vbar.winfo_ismapped():
+                    vbar.grid_remove()
+            except Exception:
+                pass
+
+        def _on_host_configure(_event=None):
+            canvas.configure(scrollregion=canvas.bbox('all'))
+            _sync_wizard_scroll()
+
+        def _on_canvas_configure(event):
+            canvas.itemconfigure(host_id, width=event.width)
+            _sync_wizard_scroll()
+
+        host.bind('<Configure>', _on_host_configure)
+        canvas.bind('<Configure>', _on_canvas_configure)
+        self._wizard_canvas = canvas
         self._wizard_step_frames = []
 
         # 第 1 步：场景
@@ -3746,6 +3791,9 @@ class AutoClicker:
                 h = win.winfo_height()
                 x = self.root.winfo_rootx() + max(0, (self.root.winfo_width() - w) // 2)
                 y = self.root.winfo_rooty() + max(0, (self.root.winfo_height() - h) // 2)
+                # 不越出屏幕（1280x720 下窗口中心可能把标题栏顶到屏幕外）
+                x = max(8, min(x, self.root.winfo_screenwidth() - w - 8))
+                y = max(8, min(y, self.root.winfo_screenheight() - h - 48))
                 win.geometry(GEOMETRY_OFFSET % (x, y))
                 win.grab_set()
             win.focus_force()
