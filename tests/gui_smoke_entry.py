@@ -159,7 +159,13 @@ print("GUI_DASHBOARD_OK")
 
 # T06150：暂停保留计数，继续恢复运行态；Tray/状态条同步
 assert app.pause_btn.winfo_manager() == 'pack'
-assert str(app.pause_btn.cget('state')) == 'disabled'
+_controller = getattr(app, '_icon_ui', None)
+if _controller is not None and _controller.describe(app.pause_btn) is not None:
+    # T08731：图标按钮禁用时走「软禁用」，控件保持 normal 以免 Tk 点阵化图标。
+    assert _controller.is_soft_disabled(app.pause_btn)
+    assert str(app.pause_btn.cget('state')) in ('normal', 'active')
+else:
+    assert str(app.pause_btn.cget('state')) == 'disabled'
 app.is_running = True
 app.click_count = 7
 assert app.pause_clicking() is True

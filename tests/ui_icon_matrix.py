@@ -264,15 +264,31 @@ def case_window_compact(ctx):
     app, root = ctx.app, ctx.root
     dpi = app._icon_dpi_ratio()
     screen_w, screen_h = root.winfo_screenwidth(), root.winfo_screenheight()
-    expect_w = min(int(920 * getattr(app, '_ui_dpi_ratio', 1.0)), int(screen_w * 0.9))
+    expect_w = min(int(660 * getattr(app, '_ui_dpi_ratio', 1.0)), int(screen_w * 0.9))
+    expect_h = min(int(480 * getattr(app, '_ui_dpi_ratio', 1.0)), int(screen_h * 0.9))
     ctx.check(abs(root.winfo_width() - expect_w) <= 2,
               '初始宽度 %d 与预期 %d 不符' % (root.winfo_width(), expect_w))
-    ctx.check(root.winfo_height() < 720, '初始高度未收紧：%d' % root.winfo_height())
+    ctx.check(abs(root.winfo_height() - expect_h) <= 2,
+              '初始高度 %d 与预期 %d 不符' % (root.winfo_height(), expect_h))
+    ctx.check(root.winfo_height() < 600, '初始高度未收紧：%d' % root.winfo_height())
     ctx.check(root.winfo_width() * root.winfo_height() < 1000 * 720,
               '初始窗口面积未小于旧版 1000x720')
-    ctx.check(int(root.minsize()[0]) == app._min_w and app._min_w <= 840,
+    ctx.check(int(root.minsize()[0]) == app._min_w and app._min_w <= 600,
               '最小宽度未收紧：%s' % (root.minsize(),))
-    ctx.check(app._min_h <= 600, '最小高度未收紧：%d' % app._min_h)
+    ctx.check(app._min_h <= 440, '最小高度未收紧：%d' % app._min_h)
+    ctx.check(root.winfo_width() * root.winfo_height() <= int(920 * 660 * 0.55),
+              '窗口面积未接近上一版（920x660）的一半：%dx%d'
+              % (root.winfo_width(), root.winfo_height()))
+    # 输入框按内容定宽，避免 8/15/24 字符宽留下大块空白
+    inputs = (
+        ('interval_entry', 6), ('mode_combo', 10), ('countdown_entry', 4),
+        ('target_window_entry', 20), ('click_limit_entry', 7),
+        ('duration_entry', 6),
+    )
+    too_wide = ['%s=%s' % (name, getattr(app, name).cget('width'))
+                for name, limit in inputs
+                if int(getattr(app, name).cget('width')) > limit]
+    ctx.check(not too_wide, '输入框未按内容收缩：%s' % too_wide)
     # 底部固定操作条必须完整可见，不能依赖滚动
     start = app.start_btn
     ctx.check(start.winfo_ismapped() and start.winfo_rooty() + start.winfo_height()
@@ -419,8 +435,25 @@ def case_press_animation(ctx):
     _pump(root, 0.05)
     ctx.check(app.pause_btn not in app._icon_ui._pressed,
               '禁用态按钮不应触发放大/缩小反馈')
-    # 文案切换（暂停↔继续）必须换图标，而不是沿用旧语义
+    # 禁用态改用灰底灰图标（软禁用），不再让 Tk 把图标点阵化
     pause = app.pause_btn
+    ctx.check(app._icon_ui.is_soft_disabled(pause), '暂停按钮未处于软禁用状态')
+    ctx.check(str(pause.cget('state')) in ('normal', 'active'),
+              '软禁用按钮不应落到 Tk disabled（会点阵化图标），实际 %r'
+              % str(pause.cget('state')))
+    ctx.check(str(pause.cget('bg')).lower() == str(app._color('surface_alt')).lower(),
+              '软禁用按钮未切换为灰底')
+    pause.configure(state='normal')
+    _pump(root, 0.05)
+    ctx.check((not app._icon_ui.is_soft_disabled(pause)
+               and str(pause.cget('bg')).lower() == str(app._color('warning')).lower()),
+              '恢复启用后暂停按钮未还原警示色底')
+    pause.configure(state='disabled')
+    _pump(root, 0.05)
+    ctx.check(app._icon_ui.is_soft_disabled(pause)
+              and str(pause.cget('bg')).lower() == str(app._color('surface_alt')).lower(),
+              '再次禁用后暂停按钮未回到灰底')
+    # 文案切换（暂停↔继续）必须换图标，而不是沿用旧语义
     before_icon = app._icon_ui.describe(pause)['icon']
     pause.configure(text='继续')
     _pump(root, 0.03)
@@ -431,7 +464,7 @@ def case_press_animation(ctx):
     _pump(root, 0.03)
     ctx.check(app._icon_ui.describe(pause)['icon'] == 'pause',
               '继续→暂停 文案变化后图标未切回 pause')
-    return '按下图标缩至 80% 并复原；导航/测试按钮同样有反馈，禁用按钮不误触；暂停↔继续换图标'
+    return '按下图标缩至 80% 并复原；导航/测试按钮同样有反馈，禁用按钮不误触；软禁用灰底灰图标；暂停↔继续换图标'
 
 
 def case_theme_recolor(ctx):
@@ -495,6 +528,8 @@ def case_dialogs(ctx):
     _pump(root, 0.5)
     win = getattr(app, '_wizard_window', None)
     if win is not None and win.winfo_exists():
+        win.update_idletasks()
+        _pump(root, 0.1)
         buttons = _buttons(win)
         ctx.check(buttons and all(_button_image(b) for b in buttons),
                   '向导窗口存在未图标化按钮')
@@ -503,7 +538,10 @@ def case_dialogs(ctx):
         bottom = win.winfo_rooty() + win.winfo_height()
         ctx.check(len(footer) == 3 and all(
             b.winfo_rooty() + b.winfo_height() <= bottom for b in footer),
-            '向导底部按钮被裁出窗口（图标按钮更高导致 footer 溢出）')
+            '向导底部按钮被裁出窗口（图标按钮更高导致 footer 溢出）'
+            ' win=%s screen=%s footer_bottom=%s' % (
+                win.geometry(), (win.winfo_screenwidth(), win.winfo_screenheight()),
+                [b.winfo_rooty() + b.winfo_height() for b in footer]))
         ctx.shot('08-dialog-wizard', widget=win)
         results.append('%d' % len(buttons))
         app._close_wizard()
@@ -719,4 +757,3 @@ def main():
 
 if __name__ == '__main__':
     sys.exit(main())
-

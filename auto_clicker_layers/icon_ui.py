@@ -505,7 +505,9 @@ class TooltipManager(object):
 class _ButtonEntry(object):
     """单个按钮的图标状态（语义、像素尺寸、当前/按下位图、当前语义色）。"""
 
-    __slots__ = ('spec', 'size', 'image', 'press_image', 'color')
+    __slots__ = ('spec', 'size', 'image', 'press_image', 'color',
+                 'soft', 'soft_disabled', 'normal_bg', 'normal_active_bg',
+                 'normal_fg', 'normal_cursor', 'real_command')
 
     def __init__(self, spec, size, image, color=None):
         self.spec = spec
@@ -513,6 +515,15 @@ class _ButtonEntry(object):
         self.image = image
         self.press_image = None
         self.color = color
+        # T08731：主操作按钮的「软禁用」——不用 Tk 的 50% 点阵（图标会糊成网格），
+        # 改为灰底 + 灰色图标，并自行拦截 command，视觉与行为都保持禁用语义。
+        self.soft = False
+        self.soft_disabled = False
+        self.normal_bg = None
+        self.normal_active_bg = None
+        self.normal_fg = None
+        self.normal_cursor = None
+        self.real_command = None
 
 
 class ButtonIconController(object):
@@ -577,6 +588,51 @@ class ButtonIconController(object):
         self._wrap_configure(widget)
         self._bind(widget)
         return True
+
+    def enable_soft_disable(self, widget):
+        """主操作按钮改用「软禁用」：灰底灰图标，而不是 Tk 的 50% 点阵。
+
+        Tk 的 `state=disabled` 会把整张图标按隔点重绘，20px 的暂停/停止图标
+        会糊成一块网格。这里保留按钮可绘制状态，但把 command 包一层：
+        逻辑禁用时点击无响应，视觉上切换为灰底 + 灰色图标。
+        """
+        entry = self._entries.get(widget)
+        if entry is None or not isinstance(widget, tk.Button):
+            return False
+        if entry.soft:
+            return True
+        entry.soft = True
+        try:
+            entry.normal_bg = widget.cget('bg')
+            entry.normal_active_bg = widget.cget('activebackground')
+            entry.normal_fg = widget.cget('fg')
+            entry.normal_cursor = widget.cget('cursor')
+            entry.real_command = widget.cget('command')
+        except tk.TclError:
+            return False
+        try:
+            widget.configure(command=lambda w=widget: self._invoke_soft(w))
+        except tk.TclError:
+            return False
+        self._apply_soft_state(widget, self._raw_disabled(widget))
+        return True
+
+    def is_soft_disabled(self, widget):
+        entry = self._entries.get(widget)
+        return bool(entry is not None and entry.soft and entry.soft_disabled)
+
+    def set_soft_base_colors(self, widget, bg=None, active_bg=None, fg=None):
+        """主题切换时更新软禁用按钮的「启用态」配色，并按当前状态重绘。"""
+        entry = self._entries.get(widget)
+        if entry is None or not entry.soft:
+            return
+        if bg is not None:
+            entry.normal_bg = bg
+        if active_bg is not None:
+            entry.normal_active_bg = active_bg
+        if fg is not None:
+            entry.normal_fg = fg
+        self._apply_soft_state(widget, entry.soft_disabled)
 
     def recolor(self, widgets=None):
         """按当前配色重渲染图标（主题/强调色/导航选中态变化后调用）。"""
@@ -675,6 +731,13 @@ class ButtonIconController(object):
         return max(10, int(round(base * self.dpi_ratio)))
 
     def _is_disabled(self, widget):
+        entry = self._entries.get(widget)
+        if entry is not None and entry.soft:
+            return bool(entry.soft_disabled)
+        return self._raw_disabled(widget)
+
+    @staticmethod
+    def _raw_disabled(widget):
         try:
             if isinstance(widget, ttk.Button):
                 return 'disabled' in widget.state()
@@ -682,7 +745,53 @@ class ButtonIconController(object):
         except Exception:
             return False
 
+    def _invoke_soft(self, widget):
+        entry = self._entries.get(widget)
+        if entry is None or entry.soft_disabled:
+            return None
+        name = entry.real_command
+        if not name:
+            return None
+        try:
+            return widget.tk.call(name)
+        except tk.TclError:
+            return None
+
+    def _apply_soft_state(self, widget, disabled):
+        entry = self._entries.get(widget)
+        if entry is None or not entry.soft:
+            return
+        entry.soft_disabled = bool(disabled)
+        color = self._icon_color(widget)
+        image = self.renderer(entry.spec.icon, entry.size, color)
+        if image is None:
+            return
+        if disabled:
+            bg = self.color_getter('surface_alt')
+            active_bg = bg
+            fg = self.color_getter('muted')
+            cursor = 'arrow'
+        else:
+            bg = entry.normal_bg
+            active_bg = entry.normal_active_bg
+            fg = entry.normal_fg
+            cursor = entry.normal_cursor or 'hand2'
+        configure = self._originals.get(widget) or widget.configure
+        try:
+            # 关键：控件自身始终 normal，避免 Tk 对 image 做 disabled 点阵化。
+            configure(state='normal', image=image, bg=bg,
+                      activebackground=active_bg, fg=fg, cursor=cursor)
+        except tk.TclError:
+            return
+        entry.image = image
+        entry.color = color
+        entry.press_image = None
+
     def _icon_color(self, widget):
+        entry = self._entries.get(widget)
+        if entry is not None and entry.soft and not entry.soft_disabled:
+            if entry.normal_fg:
+                return str(entry.normal_fg)
         if self._is_disabled(widget):
             return self.color_getter('muted')
         if isinstance(widget, tk.Button):
@@ -694,6 +803,7 @@ class ButtonIconController(object):
                 pass
         return self.color_getter('text')
 
+
     def _wrap_configure(self, widget):
         if widget in self._originals:
             return
@@ -701,17 +811,47 @@ class ButtonIconController(object):
         self._originals[widget] = original
 
         def configure(*args, **kwargs):
+            entry = self._entries.get(widget)
+            soft_state = None
+            if entry is not None and entry.soft:
+                # 软禁用按钮不允许真正的 disabled 状态落到 Tk（会点阵化图标）；
+                # 这里截获 state，转成自己的灰底灰图标 + command 拦截。
+                if 'state' in kwargs:
+                    soft_state = kwargs.pop('state')
+                elif args and isinstance(args[0], dict) and 'state' in args[0]:
+                    opts = dict(args[0])
+                    soft_state = opts.pop('state')
+                    args = (opts,)
             result = original(*args, **kwargs)
+            if entry is not None and entry.soft and not entry.soft_disabled:
+                # 主题/强调色切换会改这些颜色，同步缓存，重新启用时才能还原。
+                if 'bg' in kwargs:
+                    entry.normal_bg = kwargs['bg']
+                if 'activebackground' in kwargs:
+                    entry.normal_active_bg = kwargs['activebackground']
+                if 'fg' in kwargs:
+                    entry.normal_fg = kwargs['fg']
+                if 'cursor' in kwargs:
+                    entry.normal_cursor = kwargs['cursor']
             try:
-                key = None
-                if args and isinstance(args[0], str):
-                    key = args[0]
-                if key in ('text', 'state') or 'text' in kwargs or 'state' in kwargs:
-                    # 文案变化意味着图标语义可能变化，必须重解析；仅状态变化按颜色判断。
-                    if key == 'text' or 'text' in kwargs:
+                has_text = ('text' in kwargs or
+                            (args and isinstance(args[0], dict) and 'text' in args[0]) or
+                            (args and args[0] == 'text'))
+                if soft_state is not None:
+                    if has_text:
                         self.respec(widget)
-                    else:
-                        self.refresh(widget)
+                    disabled = str(soft_state).lower() in ('disabled', '0')
+                    self._apply_soft_state(widget, disabled)
+                else:
+                    key = None
+                    if args and isinstance(args[0], str):
+                        key = args[0]
+                    if key in ('text', 'state') or 'text' in kwargs or 'state' in kwargs:
+                        # 文案变化意味着图标语义可能变化，必须重解析；仅状态变化按颜色判断。
+                        if key == 'text' or 'text' in kwargs:
+                            self.respec(widget)
+                        else:
+                            self.refresh(widget)
             except tk.TclError:
                 pass
             except Exception:

@@ -437,20 +437,20 @@ class AutoClicker:
         self.root.title(WINDOW_TITLE)
         self._init_dpi_awareness()
 
-        # 窗口尺寸按 DPI 缩放（F-10 / CX-05 / T08731）：920x660 是 96dpi 基准。
-        # 图标化导航（156px → 60px）后正文视口反而比旧 1000x720 更宽；
-        # 1024x768 与 1280x800 仍完整显示底部固定操作条，主流程不依赖滚动。
+        # 窗口尺寸按 DPI 缩放（F-10 / CX-05 / T08731）：660x480 是 96dpi 基准。
+        # T08731 后续：面积约为旧 1000x720 的一半，输入框按内容定宽；
+        # 页面统一放进可滚动画布，小窗口下规则/设置页滚动查看，底部操作条固定可见。
         dpi_ratio = max(1.0, min(getattr(self, '_dpi_scale', 1.3333) / 1.3333, 2.0))
         screen_w = self.root.winfo_screenwidth()
         screen_h = self.root.winfo_screenheight()
-        win_w = min(int(920 * dpi_ratio), int(screen_w * 0.9))
-        win_h = min(int(660 * dpi_ratio), int(screen_h * 0.9))
+        win_w = min(int(660 * dpi_ratio), int(screen_w * 0.9))
+        win_h = min(int(480 * dpi_ratio), int(screen_h * 0.9))
         self._window_w = win_w
         self._window_h = win_h
         self._ui_dpi_ratio = dpi_ratio
         self.root.geometry("%dx%d" % (win_w, win_h))
-        self._min_w = min(int(840 * dpi_ratio), win_w)
-        self._min_h = min(int(600 * dpi_ratio), win_h)
+        self._min_w = min(int(600 * dpi_ratio), win_w)
+        self._min_h = min(int(440 * dpi_ratio), win_h)
         self.root.minsize(self._min_w, self._min_h)
         
         self.is_running = False
@@ -1025,6 +1025,11 @@ class AutoClicker:
                 on_key = pal.get('on_' + key, '#ffffff')
                 btn.configure(bg=pal[key], activebackground=self._shade(pal[key]),
                               fg=on_key, activeforeground=on_key)
+                controller = getattr(self, '_icon_ui', None)
+                if controller is not None and controller.describe(btn) is not None:
+                    # 软禁用按钮：缓存「启用态」配色，再按当前禁用状态恢复灰底灰图标。
+                    controller.set_soft_base_colors(
+                        btn, bg=pal[key], active_bg=self._shade(pal[key]), fg=on_key)
             except Exception as exc:
                 self._theme_button_error(attr, exc)
                 continue
@@ -1038,6 +1043,10 @@ class AutoClicker:
         for btn_attr, icon_attr, kind, size, key in icon_specs:
             btn = getattr(self, btn_attr, None)
             if not btn:
+                continue
+            controller = getattr(self, '_icon_ui', None)
+            if controller is not None and controller.is_soft_disabled(btn):
+                # 禁用态由 controller 用灰色字形绘制，不要再用启用态图标覆盖。
                 continue
             size = self._icon_button_size(btn, size)
             icon = self.make_icon(kind, size, pal.get('on_' + key, '#ffffff'))
@@ -1088,6 +1097,12 @@ class AutoClicker:
             )
             self._icon_ui = controller
             controller.iconize_tree(self.root)
+            # T08731：底部主操作按钮禁用时不再用 Tk 点阵（暂停/停止图标会糊成网格），
+            # 改为灰底灰图标；点击由 controller 拦截，逻辑仍是禁用。
+            for attr in ('start_btn', 'pause_btn', 'stop_btn'):
+                button = getattr(self, attr, None)
+                if button is not None:
+                    controller.enable_soft_disable(button)
             self.button_icon_stats = controller.stats()
             self._apply_main_action_sizes()
             self._bind_icon_tooltips()
@@ -4279,7 +4294,7 @@ class AutoClicker:
         # AC-05：1000×720 默认窗口在 1024×768 屏幕上内容视口约 509px。
         # 记录页固定左右分栏、设置页固定 2×2；日志正文在紧凑窗口默认折叠。
         self._compact_layout = getattr(self, '_window_h', 720) <= 760
-        self.root.minsize(getattr(self, '_min_w', 900), getattr(self, '_min_h', 620))
+        self.root.minsize(getattr(self, '_min_w', 600), getattr(self, '_min_h', 420))
 
         main_container = ttk.Frame(self.root)
         main_container.pack(fill=tk.BOTH, expand=True)
@@ -4305,7 +4320,7 @@ class AutoClicker:
         self._page_canvases = {}
         self._page_frames = {}
         self.main_canvas = None
-        self.run_page = self._create_page(content_host, 'run', padding=16)
+        self.run_page = self._create_page(content_host, 'run', padding=10)
         self.rules_page = self._create_page(content_host, 'rules', padding=14)
         self.records_page = self._create_page(content_host, 'records', padding=14)
         self.settings_page = self._create_page(content_host, 'settings', padding=14)
@@ -4431,7 +4446,7 @@ class AutoClicker:
             self._input_banner = warn_bar
 
         # ==================== 运行台（FR-26） ====================
-        run_card = ttk.LabelFrame(self.run_page, text="运行台", padding="16")
+        run_card = ttk.LabelFrame(self.run_page, text="运行台", padding="10")
         run_card.pack(fill=tk.X, pady=(0, 14))
         self.run_card = run_card
 
@@ -4456,7 +4471,7 @@ class AutoClicker:
         self.run_state_detail_label = ttk.Label(
             dashboard_right, textvariable=self.run_state_detail_var,
             font=('微软雅黑', 16, 'bold'), foreground=self._color('muted'))
-        self.run_state_detail_label.pack(anchor=tk.W, pady=(0, 10))
+        self.run_state_detail_label.pack(anchor=tk.W, pady=(0, 6))
 
         metrics = ttk.Frame(dashboard_right)
         metrics.pack(fill=tk.X, pady=(0, 2))
@@ -4485,7 +4500,7 @@ class AutoClicker:
             font=('微软雅黑', 8), foreground=self._color('muted'))
         self.run_session_state_label.pack(anchor=tk.W)
 
-        ttk.Separator(dashboard_right, orient='horizontal').pack(fill=tk.X, pady=(2, 8))
+        ttk.Separator(dashboard_right, orient='horizontal').pack(fill=tk.X, pady=(2, 4))
         self.run_last_label = ttk.Label(
             dashboard_right, text="上次运行：暂无", font=('微软雅黑', 9),
             foreground=self._color('muted'))
@@ -4493,25 +4508,31 @@ class AutoClicker:
         self.run_summary_label = ttk.Label(
             dashboard_right, text=self._run_summary_text(),
             font=('微软雅黑', 9), justify=tk.LEFT,
+            wraplength=360,
             foreground=self._color('muted'))
         self.run_summary_label.pack(anchor=tk.W, pady=(4, 0))
         self.run_next_label = ttk.Label(
             dashboard_right, text="下次计划：未启用（按 F6 手动启动）",
             font=('微软雅黑', 9), foreground=self._color('primary'))
-        self.run_next_label.pack(anchor=tk.W, pady=(6, 0))
+        self.run_next_label.pack(anchor=tk.W, pady=(4, 0))
 
         self.run_error_var = tk.StringVar(value="")
         self.run_error_label = ttk.Label(
             dashboard_right, textvariable=self.run_error_var,
             font=('微软雅黑', 9), foreground=self._color('danger'),
-            wraplength=560, justify=tk.LEFT)
+            wraplength=360, justify=tk.LEFT)
         # 仅在异常/输入不可用时 pack，不占用正常布局高度
 
         run_actions = ttk.Frame(dashboard_right)
         run_actions.pack(anchor=tk.W, pady=(8, 0))
         self.run_actions = run_actions
-        ttk.Button(run_actions, text="调整点击规则",
-                   command=lambda: self._show_page('rules')).pack(side=tk.LEFT)
+        self.run_rules_btn = ttk.Button(
+            run_actions, text="调整点击规则",
+            command=lambda: self._show_page('rules'))
+        self.run_rules_btn.pack(side=tk.LEFT)
+        if getattr(self, '_compact_layout', False):
+            # 紧凑窗口下左侧导航已有「规则」，隐藏重复入口，避免首屏多出一行滚动。
+            self.run_rules_btn.pack_forget()
         self.run_diag_btn = ttk.Button(
             run_actions, text="查看诊断", command=self._open_run_diagnostics)
         self.run_diag_btn.pack(side=tk.LEFT, padx=(8, 0))
@@ -4603,7 +4624,7 @@ class AutoClicker:
         
         self.interval_var = tk.StringVar(value=str(self.config['interval_seconds']))
         self.interval_entry = ttk.Entry(interval_input_frame, textvariable=self.interval_var, 
-                                       font=('微软雅黑', 11), width=8, justify='center')
+                                       font=('微软雅黑', 11), width=6, justify='center')
         self.interval_entry.pack(side=tk.LEFT, padx=(0, 5))
         
         # 添加trace，当间隔改变时自动保存配置
@@ -4631,8 +4652,8 @@ class AutoClicker:
         
         display_values = list(self.mode_map.values())
         self.mode_combo = ttk.Combobox(mode_container, values=display_values, 
-                                      font=('微软雅黑', 10), state='readonly', width=15)
-        self.mode_combo.pack(fill=tk.X, pady=(5, 0))
+                                      font=('微软雅黑', 10), state='readonly', width=10)
+        self.mode_combo.pack(anchor=tk.W, pady=(5, 0))
         
         # 设置初始值
         current_mode = self.config.get('click_mode', 'random')
@@ -4759,8 +4780,10 @@ class AutoClicker:
         ttk.Label(countdown_container, text="启动倒计时(秒, 0-5)",
                  font=('微软雅黑', 10, 'bold')).pack(side=tk.LEFT)
         self.countdown_var = tk.StringVar(value=str(self.config.get('startup_countdown', 3)))
-        ttk.Entry(countdown_container, textvariable=self.countdown_var,
-                 font=('微软雅黑', 11), width=8, justify='center').pack(side=tk.LEFT, padx=(5, 0))
+        self.countdown_entry = ttk.Entry(
+            countdown_container, textvariable=self.countdown_var,
+            font=('微软雅黑', 11), width=4, justify='center')
+        self.countdown_entry.pack(side=tk.LEFT, padx=(5, 0))
 
         # FR-E03：前台目标窗口校验（标题/进程名关键字，留空不校验）
         self.target_container = ttk.Frame(safety_card)
@@ -4769,8 +4792,10 @@ class AutoClicker:
         ttk.Label(target_container, text="目标窗口(标题/进程/类名, |分隔)",
                  font=('微软雅黑', 10, 'bold')).pack(side=tk.LEFT)
         self.target_window_var = tk.StringVar(value=str(self.config.get('target_window_keyword', '')))
-        ttk.Entry(target_container, textvariable=self.target_window_var,
-                 font=('微软雅黑', 11), width=24).pack(side=tk.LEFT, padx=(5, 0))
+        self.target_window_entry = ttk.Entry(
+            target_container, textvariable=self.target_window_var,
+            font=('微软雅黑', 11), width=20)
+        self.target_window_entry.pack(side=tk.LEFT, padx=(5, 0))
 
         # 点击次数上限（CX-02）
         self.limit_container = ttk.Frame(safety_card)
@@ -4779,8 +4804,10 @@ class AutoClicker:
         ttk.Label(limit_container, text="点击次数上限(0=无限)",
                  font=('微软雅黑', 10, 'bold')).pack(side=tk.LEFT)
         self.click_limit_var = tk.StringVar(value=str(self.config.get('click_limit', 0)))
-        ttk.Entry(limit_container, textvariable=self.click_limit_var,
-                 font=('微软雅黑', 11), width=8, justify='center').pack(side=tk.LEFT, padx=(5, 0))
+        self.click_limit_entry = ttk.Entry(
+            limit_container, textvariable=self.click_limit_var,
+            font=('微软雅黑', 11), width=7, justify='center')
+        self.click_limit_entry.pack(side=tk.LEFT, padx=(5, 0))
 
         # 运行时长上限（CX-02）
         self.duration_container = ttk.Frame(safety_card)
@@ -4789,8 +4816,10 @@ class AutoClicker:
         ttk.Label(duration_container, text="运行时长上限(分钟, 0=无限)",
                  font=('微软雅黑', 10, 'bold')).pack(side=tk.LEFT)
         self.duration_limit_var = tk.StringVar(value=str(self.config.get('duration_limit', 0)))
-        ttk.Entry(duration_container, textvariable=self.duration_limit_var,
-                 font=('微软雅黑', 11), width=8, justify='center').pack(side=tk.LEFT, padx=(5, 0))
+        self.duration_entry = ttk.Entry(
+            duration_container, textvariable=self.duration_limit_var,
+            font=('微软雅黑', 11), width=6, justify='center')
+        self.duration_entry.pack(side=tk.LEFT, padx=(5, 0))
 
         # 鼠标位移 failsafe（CX-01）
         self.failsafe_var = tk.BooleanVar(value=self.config.get('failsafe_enabled', False))
@@ -5010,7 +5039,7 @@ class AutoClicker:
             text="只记录点击、按键与延时，不记录鼠标连续轨迹；录制/回放期间请先停止自动点击。"
                  "Esc / F8 可随时急停，录制结束自动保存为可读 JSON。",
             font=('微软雅黑', 8), foreground=self._color('muted'),
-            wraplength=560, justify=tk.LEFT).pack(anchor=tk.W, fill=tk.X)
+            wraplength=460, justify=tk.LEFT).pack(anchor=tk.W, fill=tk.X)
 
         macro_record_row = ttk.Frame(self.macro_card)
         macro_record_row.pack(fill=tk.X, pady=(8, 3))
@@ -5019,7 +5048,7 @@ class AutoClicker:
             value=_macro.sanitize_macro_name(
                 'macro-' + datetime.now().strftime('%Y%m%d-%H%M%S')))
         self.macro_name_entry = ttk.Entry(
-            macro_record_row, textvariable=self.macro_name_var, width=20)
+            macro_record_row, textvariable=self.macro_name_var, width=22)
         self.macro_name_entry.pack(side=tk.LEFT, padx=(4, 8))
         self.macro_record_btn = ttk.Button(
             macro_record_row, text="开始录制", width=8,
@@ -5040,7 +5069,7 @@ class AutoClicker:
         macro_play_row.pack(fill=tk.X, pady=(3, 3))
         ttk.Label(macro_play_row, text="宏文件").pack(side=tk.LEFT)
         self.macro_combo = ttk.Combobox(
-            macro_play_row, state='readonly', width=23, values=[])
+            macro_play_row, state='readonly', width=18, values=[])
         self.macro_combo.pack(side=tk.LEFT, padx=(4, 4))
         self.macro_combo.bind(EVENT_COMBOBOX_SELECTED,
                               lambda event: self.on_macro_selected())
@@ -5076,9 +5105,13 @@ class AutoClicker:
             width=4, textvariable=self.macro_loop_var)
         self.macro_loop_spin.pack(side=tk.LEFT, padx=(4, 2))
         ttk.Label(macro_option_row, text="次").pack(side=tk.LEFT, padx=(0, 12))
-        ttk.Label(macro_option_row, text="宏目录：" + self.macro_dir,
-                  font=('微软雅黑', 8), foreground=self._color('muted')).pack(
-                      side=tk.LEFT)
+        self.macro_dir_label = ttk.Label(
+            macro_option_row, text="宏目录：" + self.macro_dir,
+            font=('微软雅黑', 8), foreground=self._color('muted'))
+        self.macro_dir_label.pack(side=tk.LEFT)
+        if getattr(self, '_compact_layout', False):
+            # 紧凑窗口下宏目录路径会把「速度/循环」行撑出卡片，路径可在工具提示/设置页查看。
+            self.macro_dir_label.pack_forget()
 
         macro_lib_row = ttk.Frame(self.macro_card)
         self.macro_lib_row = macro_lib_row
@@ -5094,7 +5127,7 @@ class AutoClicker:
         ttk.Label(macro_lib_row, text="宏热键").pack(side=tk.LEFT)
         self.macro_hotkey_var = tk.StringVar()
         self.macro_hotkey_entry = ttk.Entry(
-            macro_lib_row, textvariable=self.macro_hotkey_var, width=12)
+            macro_lib_row, textvariable=self.macro_hotkey_var, width=10)
         self.macro_hotkey_entry.pack(side=tk.LEFT, padx=(4, 3))
         ttk.Button(macro_lib_row, text="绑定", width=6,
                    command=self.apply_macro_hotkey).pack(side=tk.LEFT, padx=(0, 4))
@@ -5181,7 +5214,7 @@ class AutoClicker:
         self.theme_var = tk.StringVar(value=self._current_theme_display_name())
         self.theme_combo = ttk.Combobox(theme_row, textvariable=self.theme_var,
                                         values=list(self._theme_name_map.keys()),
-                                        state='readonly', width=18)
+                                        state='readonly', width=12)
         self.theme_combo.pack(side=tk.LEFT, padx=(0, 6))
         self.theme_combo.bind(EVENT_COMBOBOX_SELECTED, self.on_theme_change_ui)
         ttk.Button(theme_row, text="导入主题", command=self.import_user_theme,
@@ -5190,7 +5223,7 @@ class AutoClicker:
         accent_row.pack(fill=tk.X, pady=(8, 0))
         ttk.Label(accent_row, text="强调色").pack(side=tk.LEFT)
         self.accent_var = tk.StringVar(value=str(self.config.get('accent_color', '')))
-        ttk.Entry(accent_row, textvariable=self.accent_var, width=10).pack(
+        ttk.Entry(accent_row, textvariable=self.accent_var, width=8).pack(
             side=tk.LEFT, padx=(8, 4))
         ttk.Button(accent_row, text="应用", width=6,
                    command=self.on_accent_apply).pack(side=tk.LEFT)
@@ -5286,6 +5319,14 @@ class AutoClicker:
                       anchor=tk.W, pady=(8, 0))
         ttk.Label(about_card, text="v%s (Build %s)" % (APP_VERSION, BUILD_ID),
                   font=('微软雅黑', 7), foreground=self._color('muted')).pack(anchor=tk.W)
+
+        # T08731 后续：660x480 紧凑窗口下设置页改单列，避免 2×2 卡片把按钮挤到裁切。
+        if getattr(self, '_compact_layout', False):
+            for _idx, _card in enumerate((theme_card, safety_card, diag_card, about_card)):
+                _card.grid_configure(row=_idx, column=0, sticky='ew',
+                                     padx=0, pady=(0, 4))
+            self.settings_grid.grid_columnconfigure(0, weight=1, uniform='')
+            self.settings_grid.grid_columnconfigure(1, weight=0, uniform='')
 
         # 更新状态标签引用
         self.status_label = self.status_text_label

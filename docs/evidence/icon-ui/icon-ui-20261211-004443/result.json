@@ -1,0 +1,116 @@
+{
+ "generated_at": "2026-12-11T00:44:56",
+ "task": "T08731",
+ "app_version": "2.0.2",
+ "build_id": "20261209-002",
+ "python": "3.14.3",
+ "temp_home": "C:\\PYFIX_~4\\autoclicker_icon_ui_v31272zf",
+ "icon_stats": {
+  "iconized": 66,
+  "unmapped": [],
+  "failed": []
+ },
+ "window": {
+  "w": 660,
+  "h": 480,
+  "min_w": 600,
+  "min_h": 440,
+  "dpi_ratio": 1.0
+ },
+ "summary": {
+  "total": 8,
+  "passed": 8,
+  "failed": 0,
+  "checks": 59
+ },
+ "cases": {
+  "window_compact": {
+   "id": "window_compact",
+   "title": "初始窗口紧凑且底部条不裁切",
+   "status": "PASS",
+   "checks": 9,
+   "elapsed_ms": 550.3,
+   "evidence": "窗口 660x480（旧 1000x720，面积 -56.0%），最小 600x440，DPI 比 1.00",
+   "error": ""
+  },
+  "icon_coverage": {
+   "id": "icon_coverage",
+   "title": "全部按钮图标化/无文字/有 Tooltip",
+   "status": "PASS",
+   "checks": 10,
+   "elapsed_ms": 9.7,
+   "evidence": "63 个按钮全部图标化（compound=none、无未映射、均带 Tooltip）；主操作/导航语义抽查通过",
+   "error": ""
+  },
+  "tooltip": {
+   "id": "tooltip",
+   "title": "悬浮提示内容与显示时机",
+   "status": "PASS",
+   "checks": 9,
+   "elapsed_ms": 677.7,
+   "evidence": "Tooltip 380ms 延迟出现、标题/描述正确、离开即隐藏、不改变窗口尺寸",
+   "error": ""
+  },
+  "press_animation": {
+   "id": "press_animation",
+   "title": "点击缩放动画与复原",
+   "status": "PASS",
+   "checks": 13,
+   "elapsed_ms": 988.4,
+   "evidence": "按下图标缩至 80% 并复原；导航/测试按钮同样有反馈，禁用按钮不误触；软禁用灰底灰图标；暂停↔继续换图标",
+   "error": ""
+  },
+  "theme_recolor": {
+   "id": "theme_recolor",
+   "title": "主题切换图标重着色",
+   "status": "PASS",
+   "checks": 4,
+   "elapsed_ms": 1675.2,
+   "evidence": "深/浅主题切换后图标按语义色重渲染（导航选中态保持反白）",
+   "error": ""
+  },
+  "pages": {
+   "id": "pages",
+   "title": "四页关键界面截图",
+   "status": "PASS",
+   "checks": 4,
+   "elapsed_ms": 2320.5,
+   "evidence": "运行台/规则/记录/设置四页截图完成，页面内按钮全部图标化",
+   "error": ""
+  },
+  "dialogs": {
+   "id": "dialogs",
+   "title": "四类弹窗按钮图标化",
+   "status": "PASS",
+   "checks": 6,
+   "elapsed_ms": 4488.6,
+   "evidence": "诊断/向导/启动确认/结束摘要四类弹窗按钮均图标化（4/5/2/3 个/窗口）",
+   "error": ""
+  },
+  "dpi_sizes": {
+   "id": "dpi_sizes",
+   "title": "DPI 图标尺寸与按钮像素尺寸",
+   "status": "PASS",
+   "checks": 4,
+   "elapsed_ms": 0.1,
+   "evidence": "主操作图标 24px、导航 18px（DPI 比 1.00），按钮为固定像素尺寸",
+   "error": ""
+  }
+ },
+ "screenshots": [
+  "01-initial-window.png",
+  "02-hover-tooltip.png",
+  "03-press-scaled.png",
+  "04-press-restored.png",
+  "05-dark-theme.png",
+  "06-page-records.png",
+  "06-page-rules.png",
+  "06-page-run.png",
+  "06-page-settings.png",
+  "07-dialog-diagnostics.png",
+  "08-dialog-wizard.png",
+  "09-dialog-start-confirm.png",
+  "10-dialog-end-summary.png"
+ ],
+ "dir": "D:\\code\\AutoClicker\\docs\\evidence\\icon-ui\\icon-ui-20261211-004443"
+}
