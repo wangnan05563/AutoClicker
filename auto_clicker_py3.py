@@ -78,6 +78,7 @@ from auto_clicker_layers import dashboard as _dashboard
 from auto_clicker_layers import macro as _macro
 from auto_clicker_layers import history as _history
 from auto_clicker_layers import multi_point as _multi_point
+from auto_clicker_layers import icon_ui as _icon_ui
 from auto_clicker_layers.hotkey import (
     parse_hotkey as _hotkey_parse,
     probe_windows_hotkey as _hotkey_probe,
@@ -436,18 +437,20 @@ class AutoClicker:
         self.root.title(WINDOW_TITLE)
         self._init_dpi_awareness()
 
-        # 窗口尺寸按 DPI 缩放（F-10 / CX-05）：1000x720 是 96dpi 基准；
-        # 1024x768 与 1280x800 必须完整显示底部固定操作条，不允许主流程依赖滚动。
+        # 窗口尺寸按 DPI 缩放（F-10 / CX-05 / T08731）：920x660 是 96dpi 基准。
+        # 图标化导航（156px → 60px）后正文视口反而比旧 1000x720 更宽；
+        # 1024x768 与 1280x800 仍完整显示底部固定操作条，主流程不依赖滚动。
         dpi_ratio = max(1.0, min(getattr(self, '_dpi_scale', 1.3333) / 1.3333, 2.0))
         screen_w = self.root.winfo_screenwidth()
         screen_h = self.root.winfo_screenheight()
-        win_w = min(int(1000 * dpi_ratio), int(screen_w * 0.9))
-        win_h = min(int(720 * dpi_ratio), int(screen_h * 0.9))
+        win_w = min(int(920 * dpi_ratio), int(screen_w * 0.9))
+        win_h = min(int(660 * dpi_ratio), int(screen_h * 0.9))
         self._window_w = win_w
         self._window_h = win_h
+        self._ui_dpi_ratio = dpi_ratio
         self.root.geometry("%dx%d" % (win_w, win_h))
-        self._min_w = min(int(900 * dpi_ratio), win_w)
-        self._min_h = min(int(620 * dpi_ratio), win_h)
+        self._min_w = min(int(840 * dpi_ratio), win_w)
+        self._min_h = min(int(600 * dpi_ratio), win_h)
         self.root.minsize(self._min_w, self._min_h)
         
         self.is_running = False
@@ -794,13 +797,27 @@ class AutoClicker:
             pass
 
     # ==================== P2 矢量图标工厂（UI-02，无 PIL 时降级为文本） ====================
-    def make_icon(self, name, size=16, color='#333333'):
-        """生成单色矢量图标的 tk.PhotoImage；无 PIL 时返回 None（调用方降级为文本）
+    def _icon_factory(self):
+        """T08731：Material Icons 字体渲染器（懒加载，随包携带字体文件）。"""
+        factory = getattr(self, '_material_icon_factory', None)
+        if factory is None:
+            factory = _icon_ui.IconFactory()
+            self._material_icon_factory = factory
+        return factory
 
-        同一 (name, size, color) 复用同一个 PhotoImage。主题轮询旧实现每 5s
-        重建三个按钮图标，旧 PhotoImage 会在按钮仍持有时被释放；缓存后不再
-        产生无意义的 Tk 图像创建/删除，也避免重复绘制阻塞主线程。
+    def make_icon(self, name, size=16, color='#333333', glyph_ratio=1.0):
+        """生成单色图标的 tk.PhotoImage；无 PIL 时返回 None（调用方降级为文本）
+
+        T08731 起优先使用开源图标库 Material Icons（Apache-2.0）字体渲染，
+        与手工矢量图标共用同一 (name, size, color, glyph_ratio) 缓存；
+        字体缺失时回退到旧版手绘图标，再不行返回 None 由调用方保留文字。
         """
+        icon = self._icon_factory().image(name, size, color, glyph_ratio)
+        if icon is not None:
+            return icon
+        if glyph_ratio != 1.0:
+            # 只有字体渲染才支持字形缩放；手绘图标没有对应变体。
+            return None
         drawer = _ICON_DRAWERS.get(name)
         if drawer is None:
             return None
@@ -1022,6 +1039,7 @@ class AutoClicker:
             btn = getattr(self, btn_attr, None)
             if not btn:
                 continue
+            size = self._icon_button_size(btn, size)
             icon = self.make_icon(kind, size, pal.get('on_' + key, '#ffffff'))
             if not icon:
                 continue
@@ -1030,7 +1048,7 @@ class AutoClicker:
             # Python 引用，而按钮仍在使用旧图；Tk 重绘/配置时可能触发
             # 0x80000003 致命异常，try/except 与 sys.excepthook 都接不住。
             try:
-                btn.configure(image=icon, compound=tk.LEFT)
+                btn.configure(image=icon, compound='none')
             except Exception:
                 continue
             setattr(self, icon_attr, icon)
@@ -1053,6 +1071,140 @@ class AutoClicker:
                 pass
             return
         self._icons_ready = True
+
+    # ==================== T08731 按钮图标化（图标 + Tooltip + 点击动画） ====================
+    def _install_icon_ui(self):
+        """把主窗口内的按钮统一换成图标：去文字、加悬浮提示、加点击缩放反馈。
+
+        只改呈现层：按钮 `text` 仍保留（测试/无障碍/动态状态判断依赖它），
+        通过 `compound='none'` 让 Tk 仅绘制图标。PIL 或字体缺失时自动跳过并保留文字。
+        """
+        try:
+            controller = _icon_ui.ButtonIconController(
+                self.root,
+                self._color,
+                self.make_icon,
+                dpi_ratio=self._icon_dpi_ratio(),
+            )
+            self._icon_ui = controller
+            controller.iconize_tree(self.root)
+            self.button_icon_stats = controller.stats()
+            self._apply_main_action_sizes()
+            self._bind_icon_tooltips()
+            # 弹出窗口（诊断/向导/确认框）在 <Map> 后自动补图标，避免遗漏后续新增弹窗。
+            self.root.bind_all('<Map>', self._on_toplevel_map, add='+')
+        except Exception as exc:
+            self._icon_ui = None
+            self.button_icon_stats = {'iconized': 0, 'unmapped': [], 'failed': []}
+            try:
+                self.log_message("按钮图标化失败: %s: %s" % (type(exc).__name__, exc))
+            except Exception:
+                pass
+
+    def _icon_dpi_ratio(self):
+        """图标 DPI 比例：按 Tk 实际缩放（96dpi=1.0），与字体 pt→px 的口径一致。"""
+        try:
+            ratio = float(self.root.winfo_fpixels('1i')) / 96.0
+        except Exception:
+            ratio = float(getattr(self, '_ui_dpi_ratio', 1.0) or 1.0)
+        return max(1.0, min(ratio, 2.0))
+
+    def _apply_main_action_sizes(self):
+        """图标化后给底部主操作按钮定尺寸（带 image 时 width/height 为像素）。"""
+        controller = getattr(self, '_icon_ui', None)
+        if controller is None:
+            return
+        dpi = self._icon_dpi_ratio()
+        specs = (('start_btn', 56), ('pause_btn', 52),
+                 ('stop_btn', 52), ('test_btn', 52))
+        for attr, base_w in specs:
+            button = getattr(self, attr, None)
+            if button is None or controller.describe(button) is None:
+                continue
+            try:
+                button.configure(width=int(round(base_w * dpi)),
+                                 height=int(round(40 * dpi)))
+            except Exception:
+                pass
+
+    def _bind_icon_tooltips(self):
+        """导航标题与快捷键提示也支持悬浮说明（非按钮，不参与图标化）。"""
+        controller = getattr(self, '_icon_ui', None)
+        if controller is None:
+            return
+        pairs = (
+            (getattr(self, '_nav_title_label', None), 'AutoClicker',
+             '桌面自动点击工具；左侧图标依次为运行台、规则、记录、设置'),
+            (getattr(self, '_nav_hint_label', None), '快捷键',
+             'F6 启动/停止 · F8 或 Esc 紧急停止'),
+        )
+        for widget, title, description in pairs:
+            if widget is None:
+                continue
+            try:
+                controller.bind_tooltip(widget, title, description)
+            except Exception:
+                pass
+
+    def _on_toplevel_map(self, event):
+        """任意 Toplevel 首次映射时补做图标化（幂等，按窗口去重）。"""
+        controller = getattr(self, '_icon_ui', None)
+        if controller is None:
+            return
+        try:
+            top = event.widget.winfo_toplevel()
+        except Exception:
+            return
+        if top is self.root:
+            return
+        seen = getattr(self, '_icon_tops_seen', None)
+        if seen is None:
+            seen = set()
+            self._icon_tops_seen = seen
+        key = str(top)
+        if key in seen:
+            return
+        seen.add(key)
+        try:
+            self.root.after_idle(lambda t=top: self._iconize_toplevel(t))
+        except Exception:
+            pass
+
+    def _iconize_toplevel(self, top):
+        """为指定弹窗内的按钮补图标并刷新覆盖率统计。"""
+        controller = getattr(self, '_icon_ui', None)
+        if controller is None:
+            return
+        try:
+            if not top.winfo_exists():
+                return
+            controller.iconize_tree(top)
+            self.button_icon_stats = controller.stats()
+        except Exception:
+            pass
+
+    def _icon_button_size(self, button, fallback):
+        """取按钮已登记的图标像素尺寸，保证主题重着色不改变图标大小。"""
+        controller = getattr(self, '_icon_ui', None)
+        if controller is not None:
+            info = controller.describe(button)
+            if info:
+                return info['size']
+        return fallback
+
+    def _recolor_button_icons(self, widgets=None):
+        """主题/强调色/导航选中态变化后按最新语义色重渲染图标。"""
+        controller = getattr(self, '_icon_ui', None)
+        if controller is None:
+            return
+        try:
+            controller.recolor(widgets)
+        except Exception as exc:
+            try:
+                self.log_message("按钮图标重着色失败: %s: %s" % (
+                    type(exc).__name__, exc))
+            except Exception:
+                pass
 
     def _setup_keyboard_nav(self):
         """T06161：主操作按钮纳入 Tab 序，Enter 激活当前焦点按钮。"""
@@ -1302,6 +1454,8 @@ class AutoClicker:
                     activebackground=pal['primary_hover'] if selected else pal['surface_alt'],
                     activeforeground=pal['on_primary'] if selected else pal['text'],
                 )
+            # 图标颜色跟随导航 fg（选中态反白），避免选中项图标仍是深色。
+            self._recolor_button_icons(list(getattr(self, 'nav_buttons', {}).values()))
         except Exception:
             pass
 
@@ -1956,6 +2110,8 @@ class AutoClicker:
         self._recolor_action_buttons(pal)
         self._recolor_semantic_labels(pal)
         self._refresh_nav_styles()
+        # T08731：图标按新主题语义色重渲染（导航选中态已在 _refresh_nav_styles 内更新）
+        self._recolor_button_icons()
         # 托盘图标跟随浅/深主题刷新（T05257）
         self._refresh_tray_icon()
         self._restyle_tray_menu()
@@ -3120,6 +3276,8 @@ class AutoClicker:
         ttk.Button(btns, text="关闭", command=self._close_diagnostics_window).pack(
             side=tk.RIGHT)
         win.bind(EVENT_ESCAPE, lambda e: self._close_diagnostics_window())
+        # T08731：诊断窗口按钮同样图标化（含 关闭/刷新/复制/目录）
+        self._iconize_toplevel(win)
         if report:
             self._render_diagnostics_window(report)
 
@@ -3578,6 +3736,8 @@ class AutoClicker:
                  fg=pal['danger'], font=('微软雅黑', 9)).grid(
                      row=3, column=0, sticky='ew', padx=18)
 
+        # T08731：底部导航/跳转按钮图标化（下一步的文案由 _wizard_set_step 动态切换）
+        self._iconize_toplevel(win)
         self._wizard_set_step(1)
         try:
             win.update_idletasks()
@@ -3684,6 +3844,8 @@ class AutoClicker:
                      lambda: self._finish_start_confirmation(False))
         win.bind(EVENT_ESCAPE, lambda _e: self._finish_start_confirmation(False))
         win.bind(EVENT_RETURN, lambda _e: self._finish_start_confirmation(True))
+        # T08731：确认框按钮图标化
+        self._iconize_toplevel(win)
         win.update_idletasks()
         if self.root.winfo_viewable():
             x = self.root.winfo_rootx() + max(0, (self.root.winfo_width() - win.winfo_width()) // 2)
@@ -3763,6 +3925,8 @@ class AutoClicker:
             side=tk.RIGHT)
         win.protocol("WM_DELETE_WINDOW", self._close_end_summary)
         win.bind(EVENT_ESCAPE, lambda _e: self._close_end_summary())
+        # T08731：结束摘要按钮图标化
+        self._iconize_toplevel(win)
         win.update_idletasks()
         if self.root.winfo_viewable():
             x = self.root.winfo_rootx() + max(0, (self.root.winfo_width() - win.winfo_width()) // 2)
@@ -4070,10 +4234,11 @@ class AutoClicker:
         body = ttk.Frame(main_container)
         body.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
-        nav_panel = ttk.Frame(body, padding=(8, 8, 4, 8))
+        nav_panel = ttk.Frame(body, padding=(6, 8, 4, 8))
         nav_panel.pack(side=tk.LEFT, fill=tk.Y)
         nav_panel.pack_propagate(False)
-        nav_panel.configure(width=156)
+        # T08731：导航改为纯图标（60px），正文视口比旧 156px 文本导航更宽。
+        nav_panel.configure(width=60)
         content_host = ttk.Frame(body)
         content_host.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         content_host.grid_rowconfigure(0, weight=1)
@@ -4090,21 +4255,25 @@ class AutoClicker:
         self.main_frame = self.run_page
         self._bind_main_mousewheel()
 
-        # 左侧导航不超过 4 项
-        ttk.Label(nav_panel, text="AutoClicker", font=('微软雅黑', 12, 'bold')).pack(
-            anchor=tk.W, padx=8, pady=(4, 12))
+        # 左侧导航不超过 4 项；T08731 起图标化，文字只通过 Tooltip 传达。
+        self._nav_title_label = ttk.Label(
+            nav_panel, text="AC", font=('微软雅黑', 12, 'bold'))
+        self._nav_title_label.pack(anchor=tk.CENTER, pady=(4, 10))
         self.nav_buttons = {}
         for key, label in (('run', '运行台'), ('rules', '规则'),
                            ('records', '记录'), ('settings', '设置')):
-            btn = tk.Button(nav_panel, text=label, anchor=tk.W, justify=tk.LEFT,
+            btn = tk.Button(nav_panel, text=label, anchor=tk.CENTER,
                             command=lambda k=key: self._show_page(k),
-                            font=('微软雅黑', 10, 'bold'), padx=12, pady=8,
-                            relief=tk.FLAT, bd=0, cursor='hand2')
+                            font=('微软雅黑', 10, 'bold'), padx=0, pady=6,
+                            relief=tk.FLAT, bd=0, cursor='hand2',
+                            takefocus=True)
             btn.pack(fill=tk.X, pady=2)
             self.nav_buttons[key] = btn
-        ttk.Label(nav_panel, text="F6 启动/停止\nF8 / Esc 急停",
-                  font=('微软雅黑', 8), foreground=self._color('muted'),
-                  justify=tk.LEFT).pack(side=tk.BOTTOM, anchor=tk.W, padx=8, pady=8)
+        self._nav_hint_label = ttk.Label(
+            nav_panel, text="F6\nESC", font=('微软雅黑', 7),
+            foreground=self._color('muted'), justify=tk.CENTER,
+            anchor=tk.CENTER)
+        self._nav_hint_label.pack(side=tk.BOTTOM, pady=8)
 
         # ==================== 顶部状态条 ====================
         header_frame = ttk.Frame(topbar)
@@ -4296,9 +4465,10 @@ class AutoClicker:
         bottom_row = ttk.Frame(bottom_bar)
         bottom_row.pack(fill=tk.X)
         main_control_frame = ttk.Frame(bottom_row)
-        main_control_frame.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        main_control_frame.pack(side=tk.LEFT)
 
-        # 主控制按钮：tk.Button 带 image 时 width/height 为像素，改用 padx/pady 控制留白。
+        # T08731：主控制按钮改为固定尺寸图标按钮（tk.Button 带 image 时 width/height 为像素），
+        # 不再横向拉满，避免「整条彩色空槽 + 小图标」的割裂感。
         self.start_btn = tk.Button(main_control_frame, text=" 启动自动点击",
                                   command=self.start_clicking,
                                   font=('微软雅黑', 12, 'bold'),
@@ -4307,7 +4477,7 @@ class AutoClicker:
                                   activeforeground=self._color('on_success'),
                                   padx=12, pady=7, cursor='hand2',
                                   relief=tk.FLAT, bd=0)
-        self.start_btn.pack(side=tk.LEFT, padx=(0, 8), fill=tk.X, expand=True)
+        self.start_btn.pack(side=tk.LEFT, padx=(0, 8))
 
         # T06150：暂停/继续（暂停保留计数，继续后从下一周期开始）
         self.pause_btn = tk.Button(main_control_frame, text=" 暂停",
@@ -4319,7 +4489,7 @@ class AutoClicker:
                                    padx=12, pady=7, cursor='hand2',
                                    relief=tk.FLAT, bd=0, state=tk.DISABLED,
                                    takefocus=True)
-        self.pause_btn.pack(side=tk.LEFT, padx=(0, 8), fill=tk.X, expand=True)
+        self.pause_btn.pack(side=tk.LEFT, padx=(0, 8))
 
         self.stop_btn = tk.Button(main_control_frame, text=" 停止",
                                  command=self.stop_clicking,
@@ -4329,7 +4499,7 @@ class AutoClicker:
                                  activeforeground=self._color('on_danger'),
                                  padx=12, pady=7, cursor='hand2',
                                  relief=tk.FLAT, bd=0, state=tk.DISABLED)
-        self.stop_btn.pack(side=tk.LEFT, padx=(0, 8), fill=tk.X, expand=True)
+        self.stop_btn.pack(side=tk.LEFT, padx=(0, 8))
 
         self.test_btn = tk.Button(main_control_frame, text=" 测试点击",
                                  command=self.test_click,
@@ -4339,7 +4509,7 @@ class AutoClicker:
                                  activeforeground=self._color('on_primary'),
                                  padx=12, pady=7, cursor='hand2',
                                  relief=tk.FLAT, bd=0)
-        self.test_btn.pack(side=tk.LEFT, fill=tk.X)
+        self.test_btn.pack(side=tk.LEFT)
 
         shortcut_frame = ttk.Frame(bottom_row)
         shortcut_frame.pack(side=tk.RIGHT, padx=(12, 0))
@@ -5068,6 +5238,7 @@ class AutoClicker:
             self.toggle_log_collapse()
         self.refresh_macro_list()
         self._apply_ui_mode()
+        self._install_icon_ui()
         self._show_page('run')
         
     def on_mode_change(self, event):

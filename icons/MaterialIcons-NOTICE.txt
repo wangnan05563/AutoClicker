@@ -1,0 +1,13 @@
+Material Icons（MaterialIcons-Regular.ttf）
+============================================
+
+来源：Google Material Design Icons
+      https://github.com/google/material-design-icons
+许可：Apache License 2.0（全文见同目录 MaterialIcons-LICENSE.txt）
+
+用途：AutoClicker 桌面端按钮图标（T08731）。运行时由 Pillow 按语义色渲染成
+      16/20/24/26 px 单色位图，随主题切换重着色，不引入商业授权图标资源。
+
+说明：本目录仅打包 MaterialIcons-Regular.ttf 字体文件与其许可证，未修改字形。
+      如需替换图标风格，可换用其他开源图标字体（Apache-2.0 / SIL OFL / ISC），
+      并在 auto_clicker_layers/icon_ui.py 的 MATERIAL_ICON_CODEPOINTS 中登记码点。
