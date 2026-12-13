@@ -58,89 +58,91 @@ class ThemePinRuntimeTests(unittest.TestCase):
 
 
 class ThemeRuntimeSafetyTests(unittest.TestCase):
-    """回归：主题轮询不得无变化重建，图标不得先释放后配置。"""
+    """回归：主题切换只更新语义色，不再走旧 make_icon 双管线。"""
 
     def _new_app(self):
         app = object.__new__(app_module.AutoClicker)
-        app._icons_ready = True
-        app._shade = lambda color: color
+        app._shade = lambda color: color + '-active'
         app.log_message = lambda *args, **kwargs: None
-        app._icon_play = 'old-play'
-        app._icon_stop = 'old-stop'
-        app._icon_target = 'old-target'
-        app.make_icon = lambda kind, size, color: 'new-' + kind
+        app._theme_button_errors = []
+        app._theme_button_error = lambda attr, exc: app._theme_button_errors.append((attr, exc))
+        app.make_icon = mock.Mock(side_effect=AssertionError('不应再调用 make_icon 设置按钮图标'))
         return app
 
-    def test_button_configure_before_old_icon_reference_dropped(self):
-        app = self._new_app()
-        observations = []
-
-        class FakeButton:
-            def __init__(self, icon_attr):
-                self.icon_attr = icon_attr
-
-            def configure(self, **kwargs):
-                if 'image' in kwargs:
-                    observations.append(
-                        (self.icon_attr, getattr(app, self.icon_attr), kwargs['image']))
-
-        app.start_btn = FakeButton('_icon_play')
-        app.stop_btn = FakeButton('_icon_stop')
-        app.test_btn = FakeButton('_icon_target')
-        pal = {
-            'success': '#00aa00', 'danger': '#cc0000', 'primary': '#0066cc',
-            'on_success': '#ffffff', 'on_danger': '#ffffff',
-            'on_primary': '#ffffff',
-        }
-        app._recolor_action_buttons(pal)
-
-        self.assertEqual(len(observations), 3)
-        old_values = {
-            '_icon_play': 'old-play',
-            '_icon_stop': 'old-stop',
-            '_icon_target': 'old-target',
-        }
-        kinds = {
-            '_icon_play': 'play',
-            '_icon_stop': 'stop',
-            # T08731：测试点击语义为手形点按，不再是旧 target 图标
-            '_icon_target': 'touch_app',
-        }
-        for icon_attr, old, _new in observations:
-            # configure 执行时，旧的 Python 引用仍然存在；执行后才替换。
-            self.assertEqual(old, old_values[icon_attr])
-            self.assertEqual(getattr(app, icon_attr), 'new-' + kinds[icon_attr])
-
-    def test_button_color_tcl_error_does_not_abort_icon_update(self):
-        app = self._new_app()
-        observations = []
-
-        class FakeButton:
-            def __init__(self, icon_attr, fail_color=False):
-                self.icon_attr = icon_attr
-                self.fail_color = fail_color
-
-            def configure(self, **kwargs):
-                if self.fail_color and 'image' not in kwargs:
-                    raise tk.TclError('button destroyed')
-                if 'image' in kwargs:
-                    observations.append(
-                        (self.icon_attr, getattr(app, self.icon_attr), kwargs['image']))
-
-        app.start_btn = FakeButton('_icon_play', fail_color=True)
-        app.stop_btn = FakeButton('_icon_stop')
-        app.test_btn = FakeButton('_icon_target')
-        pal = {
+    @staticmethod
+    def _palette():
+        return {
             'success': '#00aa00', 'danger': '#cc0000', 'primary': '#0066cc',
             'warning': '#cc8800', 'muted': '#888888',
             'on_success': '#ffffff', 'on_danger': '#ffffff',
-            'on_primary': '#ffffff',
+            'on_warning': '#ffffff', 'on_primary': '#ffffff', 'on_muted': '#ffffff',
         }
-        app._recolor_action_buttons(pal)
 
-        # 一个按钮颜色配置抛 TclError 时，图标更新仍应完成。
-        self.assertIn('start_btn', app._theme_button_errors)
-        self.assertEqual(len(observations), 3)
+    def test_recolor_sets_semantic_colors_without_touching_image(self):
+        app = self._new_app()
+        observations = []
+
+        class FakeButton:
+            def __init__(self):
+                self.kwargs = None
+
+            def configure(self, **kwargs):
+                self.kwargs = kwargs
+                observations.append(kwargs)
+
+        for attr in ('start_btn', 'stop_btn', 'pause_btn', 'test_btn', 'set_area_btn'):
+            setattr(app, attr, FakeButton())
+        controller = mock.Mock()
+        controller.describe.return_value = {'icon': 'play_arrow'}
+        app._icon_ui = controller
+
+        app._recolor_action_buttons(self._palette())
+
+        self.assertEqual(len(observations), 5)
+        for kwargs in observations:
+            self.assertIn('bg', kwargs)
+            self.assertIn('activebackground', kwargs)
+            self.assertIn('fg', kwargs)
+            self.assertIn('activeforeground', kwargs)
+            self.assertNotIn('image', kwargs)  # 图标统一由 ButtonIconController 负责
+        self.assertEqual(controller.set_soft_base_colors.call_count, 5)
+        app.make_icon.assert_not_called()
+        self.assertFalse(app._theme_button_errors)
+
+    def test_recolor_continues_when_one_button_raises(self):
+        app = self._new_app()
+
+        class FakeButton:
+            def __init__(self, fail=False):
+                self.fail = fail
+
+            def configure(self, **kwargs):
+                if self.fail:
+                    raise tk.TclError('button destroyed')
+
+        app.start_btn = FakeButton(fail=True)
+        for attr in ('stop_btn', 'pause_btn', 'test_btn', 'set_area_btn'):
+            setattr(app, attr, FakeButton())
+        app._icon_ui = mock.Mock()
+        app._icon_ui.describe.return_value = {'icon': 'stop'}
+
+        app._recolor_action_buttons(self._palette())
+
+        self.assertEqual(len(app._theme_button_errors), 1)
+        self.assertEqual(app._theme_button_errors[0][0], 'start_btn')
+        self.assertEqual(app._icon_ui.set_soft_base_colors.call_count, 4)
+        app.make_icon.assert_not_called()
+
+    def test_recolor_without_icon_controller_still_colors_buttons(self):
+        app = self._new_app()
+        app._icon_ui = None
+        app.start_btn = mock.Mock()
+
+        app._recolor_action_buttons(self._palette())
+
+        app.start_btn.configure.assert_called_once()
+        self.assertNotIn('image', app.start_btn.configure.call_args.kwargs)
+        app.make_icon.assert_not_called()
 
     def test_apply_theme_returns_false_on_resolve_error(self):
         app = object.__new__(app_module.AutoClicker)
@@ -148,16 +150,6 @@ class ThemeRuntimeSafetyTests(unittest.TestCase):
         app._resolve_palette = mock.Mock(side_effect=RuntimeError('bad palette'))
 
         self.assertFalse(app._apply_theme())
-
-    def test_load_action_icons_rolls_back_flag_on_failure(self):
-        app = object.__new__(app_module.AutoClicker)
-        app._icons_ready = False
-        app._current_palette = {}
-        app.log_message = lambda *args, **kwargs: None
-        app._recolor_action_buttons = mock.Mock(side_effect=RuntimeError('boom'))
-
-        app._load_action_icons()
-        self.assertFalse(app._icons_ready)
 
     def test_system_theme_poll_applies_only_when_theme_changes(self):
         class FakeRoot:

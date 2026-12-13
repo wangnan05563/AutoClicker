@@ -512,10 +512,10 @@ try {
     $relName = "$($config.project.name) $($config.release.version)"
     $relNotes = "AutoClicker $($config.release.version) 发布包（Windows $($config.release.arch)）`n`n" +
                 "本次为 $($config.release.version) 版本，主要变更：`n`n" +
-                "- 修复：防止系统锁屏改为独立后台保活线程，勾选即生效（不再依赖点击运行），并周期性做 1px 鼠标微抖动以击败策略型锁屏/屏保（同时解决'鼠标自动移动'不生效问题）。`n" +
-                "- 加固：windows_move_mouse 改用 ctypes 直连、去除对 pywin32 的硬依赖；win32gui/win32api/win32con 显式加入 hidden_imports，确保冻结 exe 中鼠标移动与防锁屏始终可用。`n" +
-                "- 文档：README 同步说明'防止系统锁屏'现已为独立后台保活。`n" +
-                "- 版本：升 2.0.2（小版本迭代）。`n`n" +
+                "- 界面：全部按钮图标化（Material Icons），统一悬浮提示、按下缩放反馈与主题语义色；移除旧的 1.5s 二次图标管线。`n" +
+                "- 紧凑窗口：初始尺寸 660×480、最小 600×440（96dpi 基准），按 DPI 与窗口高度动态切换紧凑布局，输入框按内容收窄，减少留白。`n" +
+                "- 可靠性：软禁用改为事务式接管（失败不假禁用），Tooltip 适配多显示器并在销毁/最小化/失焦时收起，向导滚轮与主页面隔离，热键注册失败函数内回收。`n" +
+                "- 验证：UI 图标矩阵、功能矩阵、兼容缩放、启动 smoke 与全量单测通过；DPI 断言按实际缩放换算，避免高分屏假红/假绿。`n`n" +
                 "发布资产包含：版本化 zip 与 Windows 安装包（Setup.exe，文件名含产品版本 + 构建号）。`n" +
                 "由 scripts/publish_package.ps1 自动构建并发布，包含 AutoClicker.exe + 文档。"
     $remoteRes = Invoke-GitCommand -GitDir $gitDir -Arguments @('remote', 'get-url', 'origin')

@@ -10,11 +10,14 @@ Tk 的 `tk scaling` 是「每点像素数」：96dpi=1.333、125%=1.667、150%=2
     .venv\\Scripts\\python.exe tests\\compat_scaling_check.py --scale 2.0 --json out.json
 """
 import argparse
+import atexit
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,6 +27,7 @@ LOGICAL_W, LOGICAL_H = 1024, 768
 
 def _isolate():
     tmp = tempfile.mkdtemp(prefix='autoclicker_compat_')
+    atexit.register(lambda: shutil.rmtree(tmp, ignore_errors=True))
     os.environ['USERPROFILE'] = tmp
     os.environ['HOME'] = tmp
     os.environ['AUTOCLICKER_PICKER_NO_CAPTURE'] = '1'
@@ -32,6 +36,14 @@ def _isolate():
     with open(os.path.join(tmp, '.auto_clicker_config_py3.json'), 'w', encoding='utf-8') as f:
         f.write('{}')
     return tmp
+
+
+def _settle(root, seconds=0.08):
+    """跑完 50ms 级防抖布局（如记录页响应式重排）再量请求宽。"""
+    deadline = time.time() + seconds
+    while time.time() < deadline:
+        root.update()
+        time.sleep(0.01)
 
 
 def run_one(label, scale):
@@ -45,6 +57,11 @@ def run_one(label, scale):
     root.tk.call('tk', 'scaling', scale)
     app = appmod.AutoClicker(root)
     root.update_idletasks()
+    # 200% 等高缩放下，长期 withdraw 的窗口不会被 WM 分配实际客户区（canvas 宽会是 1）。
+    # 先映射再量；脚本仍在隔离 HOME/宏目录里运行，不会读到用户配置。
+    root.deiconify()
+    root.update()
+    _settle(root, 0.12)
     # 高级模式：四页导航全部可见（简单模式隐藏记录页）
     app.ui_mode_var.set('advanced')
     app.on_ui_mode_change()
@@ -52,10 +69,21 @@ def run_one(label, scale):
 
     pages = {}
     build_errors = []
+    # 验收口径是「660×480 逻辑窗口」在 100/125/150/200% 下都不横向溢出。
+    # 本机屏幕较小时 WM 会把 200% 的 1320px 窗口压到 1152px；若拿被压缩后的
+    # canvas 宽做分母，会把物理屏不足误判成布局缺陷。这里用设计目标宽计算，
+    # 同时保留 actual canvas_w / screen_limited 供人工复核。
+    ratio = max(1.0, min(float(getattr(app, '_ui_dpi_ratio', 1.0) or 1.0), 2.0))
+    target_win_w = int(round(660 * ratio))
+    target_canvas_w = max(1, target_win_w - int(getattr(app, '_nav_width', 60)) - 15)
+    screen_limited = bool(root.winfo_width() < target_win_w)
     for key in ('run', 'rules', 'records', 'settings'):
         try:
             app._show_page(key)
             root.update_idletasks()
+            # 记录页宽度变化后有 50ms 防抖重排；只 update_idletasks 不会跑定时器，
+            # 会把「两栏→堆叠」前的请求宽（607px）当成最终布局，造成假红。
+            _settle(root)
             frame = app._page_frames.get(key)
             canvas = app._page_canvases.get(key)
             if frame is None or canvas is None:
@@ -65,7 +93,9 @@ def run_one(label, scale):
             pages[key] = {
                 'req_w': w, 'req_h': h,
                 'canvas_w': canvas.winfo_width(),
-                'w_overflow_at_default_window': bool(w > max(canvas.winfo_width(), 1)),
+                'target_canvas_w': target_canvas_w,
+                'screen_limited': screen_limited,
+                'w_overflow_at_default_window': bool(w > target_canvas_w),
                 'v_scrollable': bool(h > max(canvas.winfo_height(), 1)),
             }
         except Exception as exc:  # noqa: BLE001
@@ -84,11 +114,14 @@ def run_one(label, scale):
     effective_scale = float(root.tk.call('tk', 'scaling'))
     font_pt = app.ui_font_size
     app.exit_application()
+    page_ok = all(not p.get('w_overflow_at_default_window')
+                  for p in pages.values())
     return {
         'label': label, 'requested_scale': scale, 'effective_scale': effective_scale,
         'font_pt': font_pt, 'logical': [LOGICAL_W, LOGICAL_H],
         'pages': pages, 'themes': themes, 'build_errors': build_errors,
-        'pass': not build_errors and len(pages) == 4 and len(themes) >= 2,
+        'pass': (not build_errors and len(pages) == 4 and len(themes) >= 2
+                 and page_ok),
         'temp_home': home,
     }
 
@@ -115,6 +148,10 @@ def main():
                 print('FAIL %-4s rc=%d %s' % (label, proc.returncode, (proc.stderr or '')[-160:]))
                 continue
             row = json.load(open(out, encoding='utf-8'))
+            try:
+                os.remove(out)
+            except OSError:
+                pass
             results.append(row)
             print('%s %-4s scale=%.3f font=%s %s' % (
                 'PASS' if row['pass'] else 'FAIL', label, row['effective_scale'],

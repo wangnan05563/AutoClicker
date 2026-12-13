@@ -1,0 +1,243 @@
+{
+ "generated_at": "2026-12-14T02:22:15",
+ "app_version": null,
+ "scales": [
+  {
+   "label": "100%",
+   "requested_scale": 1.333,
+   "effective_scale": 1.3320222877745,
+   "font_pt": 9,
+   "logical": [
+    1024,
+    768
+   ],
+   "pages": {
+    "run": {
+     "req_w": 502,
+     "req_h": 375,
+     "canvas_w": 585,
+     "target_canvas_w": 585,
+     "screen_limited": false,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "rules": {
+     "req_w": 563,
+     "req_h": 1278,
+     "canvas_w": 585,
+     "target_canvas_w": 585,
+     "screen_limited": false,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "records": {
+     "req_w": 583,
+     "req_h": 768,
+     "canvas_w": 585,
+     "target_canvas_w": 585,
+     "screen_limited": false,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "settings": {
+     "req_w": 567,
+     "req_h": 765,
+     "canvas_w": 585,
+     "target_canvas_w": 585,
+     "screen_limited": false,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    }
+   },
+   "themes": {
+    "跟随系统": "#ffffff",
+    "晨曦（浅色）": "#ffffff",
+    "深空（深色）": "#212529",
+    "高对比": "#000000",
+    "海洋蓝": "#071b26",
+    "暖沙": "#f6efe4"
+   },
+   "build_errors": [],
+   "pass": true,
+   "temp_home": "C:\\Users\\HSPCAD~1\\AppData\\Local\\Temp\\autoclicker_compat_m0qpc0_c"
+  },
+  {
+   "label": "125%",
+   "requested_scale": 1.667,
+   "effective_scale": 1.6662566625666255,
+   "font_pt": 9,
+   "logical": [
+    1024,
+    768
+   ],
+   "pages": {
+    "run": {
+     "req_w": 679,
+     "req_h": 419,
+     "canvas_w": 734,
+     "target_canvas_w": 735,
+     "screen_limited": true,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": false
+    },
+    "rules": {
+     "req_w": 666,
+     "req_h": 1394,
+     "canvas_w": 734,
+     "target_canvas_w": 735,
+     "screen_limited": true,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "records": {
+     "req_w": 716,
+     "req_h": 835,
+     "canvas_w": 734,
+     "target_canvas_w": 735,
+     "screen_limited": true,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "settings": {
+     "req_w": 665,
+     "req_h": 845,
+     "canvas_w": 734,
+     "target_canvas_w": 735,
+     "screen_limited": true,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    }
+   },
+   "themes": {
+    "跟随系统": "#ffffff",
+    "晨曦（浅色）": "#ffffff",
+    "深空（深色）": "#212529",
+    "高对比": "#000000",
+    "海洋蓝": "#071b26",
+    "暖沙": "#f6efe4"
+   },
+   "build_errors": [],
+   "pass": true,
+   "temp_home": "C:\\Users\\HSPCAD~1\\AppData\\Local\\Temp\\autoclicker_compat_6nojjgl5"
+  },
+  {
+   "label": "150%",
+   "requested_scale": 2.0,
+   "effective_scale": 1.9980334316617503,
+   "font_pt": 9,
+   "logical": [
+    1024,
+    768
+   ],
+   "pages": {
+    "run": {
+     "req_w": 769,
+     "req_h": 466,
+     "canvas_w": 884,
+     "target_canvas_w": 884,
+     "screen_limited": false,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": false
+    },
+    "rules": {
+     "req_w": 770,
+     "req_h": 1533,
+     "canvas_w": 884,
+     "target_canvas_w": 884,
+     "screen_limited": false,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "records": {
+     "req_w": 865,
+     "req_h": 923,
+     "canvas_w": 884,
+     "target_canvas_w": 884,
+     "screen_limited": false,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "settings": {
+     "req_w": 812,
+     "req_h": 936,
+     "canvas_w": 884,
+     "target_canvas_w": 884,
+     "screen_limited": false,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    }
+   },
+   "themes": {
+    "跟随系统": "#ffffff",
+    "晨曦（浅色）": "#ffffff",
+    "深空（深色）": "#212529",
+    "高对比": "#000000",
+    "海洋蓝": "#071b26",
+    "暖沙": "#f6efe4"
+   },
+   "build_errors": [],
+   "pass": true,
+   "temp_home": "C:\\Users\\HSPCAD~1\\AppData\\Local\\Temp\\autoclicker_compat_hifv1za1"
+  },
+  {
+   "label": "200%",
+   "requested_scale": 2.667,
+   "effective_scale": 2.6719263642340563,
+   "font_pt": 9,
+   "logical": [
+    1024,
+    768
+   ],
+   "pages": {
+    "run": {
+     "req_w": 948,
+     "req_h": 563,
+     "canvas_w": 1017,
+     "target_canvas_w": 1185,
+     "screen_limited": true,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "rules": {
+     "req_w": 955,
+     "req_h": 1785,
+     "canvas_w": 1017,
+     "target_canvas_w": 1185,
+     "screen_limited": true,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "records": {
+     "req_w": 1131,
+     "req_h": 1080,
+     "canvas_w": 1017,
+     "target_canvas_w": 1185,
+     "screen_limited": true,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    },
+    "settings": {
+     "req_w": 1057,
+     "req_h": 1104,
+     "canvas_w": 1017,
+     "target_canvas_w": 1185,
+     "screen_limited": true,
+     "w_overflow_at_default_window": false,
+     "v_scrollable": true
+    }
+   },
+   "themes": {
+    "跟随系统": "#ffffff",
+    "晨曦（浅色）": "#ffffff",
+    "深空（深色）": "#212529",
+    "高对比": "#000000",
+    "海洋蓝": "#071b26",
+    "暖沙": "#f6efe4"
+   },
+   "build_errors": [],
+   "pass": true,
+   "temp_home": "C:\\Users\\HSPCAD~1\\AppData\\Local\\Temp\\autoclicker_compat_1lnwc_xm"
+  }
+ ],
+ "all_pass": true
+}

@@ -79,7 +79,8 @@ class CoreHotkeyAnnotationTests(unittest.TestCase):
         with self.assertRaises(RuntimeError) as ctx:
             app._register_core_hotkeys(self._Kb('f8'), 'f6', 'f8')
         self.assertIn('紧急停止键 f8', str(ctx.exception))
-        self.assertEqual(app._hk_keys, ['f6'])
+        # 失败时函数内回滚：已注册的 f6 也必须注销并从记账里移除，避免界面上仍显示为已注册。
+        self.assertEqual(app._hk_keys, [])
 
     def test_success_keeps_key_order(self):
         app = self._app()

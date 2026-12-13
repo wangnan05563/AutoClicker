@@ -14,9 +14,11 @@
 用 PrintWindow 抓取窗口位图（锁屏/远程断开也能用）；每项断言独立计分，单项失败不中断后续用例。
 """
 import argparse
+import atexit
 import ctypes
 import json
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -28,6 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 _TMP_HOME = tempfile.mkdtemp(prefix='autoclicker_icon_ui_')
+atexit.register(lambda: shutil.rmtree(_TMP_HOME, ignore_errors=True))
 os.environ['USERPROFILE'] = _TMP_HOME
 os.environ['HOME'] = _TMP_HOME
 os.environ['AUTOCLICKER_PICKER_NO_CAPTURE'] = '1'
@@ -263,32 +266,42 @@ class Ctx(object):
 def case_window_compact(ctx):
     app, root = ctx.app, ctx.root
     dpi = app._icon_dpi_ratio()
+    scale = getattr(app, '_ui_dpi_ratio', 1.0)
     screen_w, screen_h = root.winfo_screenwidth(), root.winfo_screenheight()
-    expect_w = min(int(660 * getattr(app, '_ui_dpi_ratio', 1.0)), int(screen_w * 0.9))
-    expect_h = min(int(480 * getattr(app, '_ui_dpi_ratio', 1.0)), int(screen_h * 0.9))
+    expect_w = min(int(660 * scale), int(screen_w * 0.9))
+    expect_h = min(int(480 * scale), int(screen_h * 0.9))
     ctx.check(abs(root.winfo_width() - expect_w) <= 2,
               '初始宽度 %d 与预期 %d 不符' % (root.winfo_width(), expect_w))
     ctx.check(abs(root.winfo_height() - expect_h) <= 2,
               '初始高度 %d 与预期 %d 不符' % (root.winfo_height(), expect_h))
-    ctx.check(root.winfo_height() < 600, '初始高度未收紧：%d' % root.winfo_height())
-    ctx.check(root.winfo_width() * root.winfo_height() < 1000 * 720,
-              '初始窗口面积未小于旧版 1000x720')
-    ctx.check(int(root.minsize()[0]) == app._min_w and app._min_w <= 600,
-              '最小宽度未收紧：%s' % (root.minsize(),))
-    ctx.check(app._min_h <= 440, '最小高度未收紧：%d' % app._min_h)
-    ctx.check(root.winfo_width() * root.winfo_height() <= int(920 * 660 * 0.55),
-              '窗口面积未接近上一版（920x660）的一半：%dx%d'
+    # 像素断言必须随 DPI 换算：125% 下窗口本身是 825×600，不能拿 96dpi 的
+    # 「<600」当硬门槛，否则 CI/开发机在 125% 就会误报。
+    ctx.check(root.winfo_height() <= expect_h + 2,
+              '初始高度未收紧：%d（预期 <= %d）' % (root.winfo_height(), expect_h))
+    ctx.check(root.winfo_width() * root.winfo_height()
+              <= int(1000 * 720 * scale * scale),
+              '初始窗口面积未小于同 DPI 下的旧版 1000x720')
+    ctx.check(int(root.minsize()[0]) == app._min_w and app._min_w <= int(600 * scale) + 1,
+              '最小宽度未收紧：%s（DPI 比 %.2f）' % (root.minsize(), scale))
+    ctx.check(app._min_h <= int(440 * scale) + 1,
+              '最小高度未收紧：%d（DPI 比 %.2f）' % (app._min_h, scale))
+    ctx.check(root.winfo_width() * root.winfo_height()
+              <= int(920 * 660 * 0.55 * scale * scale),
+              '窗口面积未接近同 DPI 下上一版（920x660）的一半：%dx%d'
               % (root.winfo_width(), root.winfo_height()))
     # 输入框按内容定宽，避免 8/15/24 字符宽留下大块空白
     inputs = (
         ('interval_entry', 6), ('mode_combo', 10), ('countdown_entry', 4),
-        ('target_window_entry', 20), ('click_limit_entry', 7),
-        ('duration_entry', 6),
+        ('target_window_entry', 18), ('click_limit_entry', 7),
+        ('duration_entry', 6), ('schedule_periods_entry', 28),
     )
     too_wide = ['%s=%s' % (name, getattr(app, name).cget('width'))
                 for name, limit in inputs
                 if int(getattr(app, name).cget('width')) > limit]
     ctx.check(not too_wide, '输入框未按内容收缩：%s' % too_wide)
+    # 紧凑判定必须按逻辑高度，而不是物理像素；125%~200% 都应走紧凑分支
+    ctx.check(bool(app._compact_layout),
+              '高 DPI 下紧凑布局误判为非紧凑（物理高 %d）' % root.winfo_height())
     # 底部固定操作条必须完整可见，不能依赖滚动
     start = app.start_btn
     ctx.check(start.winfo_ismapped() and start.winfo_rooty() + start.winfo_height()
@@ -338,9 +351,11 @@ def case_icon_coverage(ctx):
     ctx.check(not wrong, '语义图标不符合预期：%s' % wrong)
     # 主题重着色会直接 configure(image=...)，必须仍与登记的语义一致
     entry = app._icon_ui._entries[app.test_btn]
-    expected = app.make_icon('touch_app', entry.size, entry.color)
-    ctx.check(str(app.test_btn.cget('image')) == str(expected),
-              '测试点击按钮实际渲染的不是 touch_app（被旧 target 图标覆盖）')
+    ctx.check(entry.spec.icon == 'touch_app',
+              '测试点击按钮登记的语义不是 touch_app：%s' % entry.spec.icon)
+    ctx.check(str(app.test_btn.cget('image')) == str(entry.image),
+              '测试点击按钮实际渲染的不是 controller 登记的 touch_app 图标'
+              '（可能被旧 target 图标覆盖）')
     return '%d 个按钮全部图标化（compound=none、无未映射、均带 Tooltip）；主操作/导航语义抽查通过' % len(buttons)
 
 
@@ -427,12 +442,12 @@ def case_press_animation(ctx):
     extra = [app.nav_buttons['rules'], app.test_btn]
     for b in extra:
         b.event_generate('<ButtonPress-1>', x=2, y=2)
-        _pump(root, 0.05)
+        # event_generate 默认同步派发；首次按下可能要现场渲染 press_image，若再
+        # pump 事件循环，160ms 自动复原可能先到，导致把「按下瞬间」误判为无反馈。
         ctx.check(b in app._icon_ui._pressed, '%r 无按下反馈' % b.cget('text'))
         b.event_generate('<ButtonRelease-1>', x=2, y=2)
         _pump(root, 0.05)
     app.pause_btn.event_generate('<ButtonPress-1>', x=2, y=2)
-    _pump(root, 0.05)
     ctx.check(app.pause_btn not in app._icon_ui._pressed,
               '禁用态按钮不应触发放大/缩小反馈')
     # 禁用态改用灰底灰图标（软禁用），不再让 Tk 把图标点阵化

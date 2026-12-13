@@ -374,11 +374,15 @@ class TooltipManager(object):
     单独一个 overrideredirect Toplevel 复用，避免为上百个按钮各建一个窗口。
     """
 
-    def __init__(self, root, color_getter, delay=380, width=280):
+    def __init__(self, root, color_getter, delay=380, width=280, dpi_ratio=1.0):
         self.root = root
         self.color_getter = color_getter
         self.delay = int(delay)
-        self.width = int(width)
+        try:
+            scale = max(1.0, min(float(dpi_ratio or 1.0), 2.0))
+        except (TypeError, ValueError):
+            scale = 1.0
+        self.width = max(160, int(round(int(width) * scale)))
         self._after = None
         self._tip = None
         self._frame = None
@@ -412,6 +416,11 @@ class TooltipManager(object):
                 self._tip.withdraw()
             except Exception:
                 pass
+
+    def hide_for(self, widget):
+        """只在当前 Tooltip 属于该控件时隐藏，避免销毁 A 时误伤 B 的悬浮。"""
+        if self._widget is widget:
+            self.hide()
 
     def destroy(self):
         self.hide()
@@ -473,28 +482,41 @@ class TooltipManager(object):
             self._desc_label.configure(text=description)
             self._tip.update_idletasks()
             px, py = widget.winfo_pointerxy()
-            screen_w = widget.winfo_screenwidth()
-            screen_h = widget.winfo_screenheight()
+            # 使用虚拟桌面范围：主窗口在副屏时 Tooltip 不能被夹回主屏。
+            try:
+                vx = int(widget.winfo_vrootx())
+                vy = int(widget.winfo_vrooty())
+                vw = int(widget.winfo_vrootwidth())
+                vh = int(widget.winfo_vrootheight())
+            except Exception:
+                vx, vy, vw, vh = 0, 0, widget.winfo_screenwidth(), widget.winfo_screenheight()
+            if vw <= 1 or vh <= 1:
+                vx, vy = 0, 0
+                vw, vh = widget.winfo_screenwidth(), widget.winfo_screenheight()
+            right = vx + vw
+            bottom = vy + vh
+            screen_w = vw
+            screen_h = vh
             # 远程桌面断开/锁屏时 Tk 可能返回越界坐标，回退到控件中心，避免提示框跑到屏幕外。
-            if not (-20000 <= px <= screen_w + 20000) or not (-20000 <= py <= screen_h + 20000):
+            if not (vx - 20000 <= px <= right + 20000) or not (vy - 20000 <= py <= bottom + 20000):
                 px = widget.winfo_rootx() + widget.winfo_width() // 2
                 py = widget.winfo_rooty() + widget.winfo_height() // 2
             width = max(self.width, self._frame.winfo_reqwidth())
             height = max(28, self._frame.winfo_reqheight())
             x = px + 14
-            if x + width + 8 > screen_w:
-                x = max(8, px - width - 14)
-            x = max(8, min(x, screen_w - width - 8))
+            if x + width + 8 > right:
+                x = max(vx + 8, px - width - 14)
+            x = max(vx + 8, min(x, right - width - 8))
             # 优先贴在控件上方/下方，避免提示框盖住正在悬浮的按钮本身。
             wx = widget.winfo_rootx()
             wy = widget.winfo_rooty()
             ww = widget.winfo_width()
             wh = widget.winfo_height()
             y = wy - height - 8
-            if y < 8:
+            if y < vy + 8:
                 y = wy + wh + 8
-            if y + height + 8 > screen_h:
-                y = max(8, min(py - height - 12, screen_h - height - 8))
+            if y + height + 8 > bottom:
+                y = max(vy + 8, min(py - height - 12, bottom - height - 8))
             self._tip.geometry('+%d+%d' % (int(x), int(y)))
             self._tip.deiconify()
             self._tip.lift()
@@ -535,15 +557,19 @@ class ButtonIconController(object):
     - 覆盖率：stats() 返回未映射文案，测试据此断言「没有漏网文字按钮」。
     """
 
-    def __init__(self, root, color_getter, renderer, dpi_ratio=1.0, tooltip_delay=380):
+    def __init__(self, root, color_getter, renderer, dpi_ratio=1.0, tooltip_delay=380,
+                 tooltip_width=280, logger=None):
         self.root = root
         self.color_getter = color_getter
         self.renderer = renderer
+        self.logger = logger
         try:
             self.dpi_ratio = max(1.0, min(float(dpi_ratio or 1.0), 2.0))
         except (TypeError, ValueError):
             self.dpi_ratio = 1.0
-        self.tooltip = TooltipManager(root, color_getter, delay=tooltip_delay)
+        self.tooltip = TooltipManager(
+            root, color_getter, delay=tooltip_delay, width=tooltip_width,
+            dpi_ratio=self.dpi_ratio)
         self._entries = {}
         self._originals = {}
         self._unmapped = {}
@@ -564,6 +590,8 @@ class ButtonIconController(object):
         return added
 
     def iconize(self, widget):
+        if widget in self._entries:
+            return True
         try:
             text = widget.cget('text')
         except Exception:
@@ -582,6 +610,13 @@ class ButtonIconController(object):
             return False
         try:
             widget.configure(image=image, compound='none')
+            # 图标化后文字不再绘制，原按钮的 width/height（按字符数）会把按钮
+            # 撑成大块空白；恢复为自然尺寸，由图标 + padding 决定点击面积。
+            # ttk.Button 没有 -height（高度由 style padding 决定），只归零 width。
+            if isinstance(widget, ttk.Button):
+                widget.configure(width=0)
+            else:
+                widget.configure(width=0, height=0)
         except tk.TclError:
             return False
         self._entries[widget] = _ButtonEntry(spec, size, image, color)
@@ -595,31 +630,47 @@ class ButtonIconController(object):
         Tk 的 `state=disabled` 会把整张图标按隔点重绘，20px 的暂停/停止图标
         会糊成一块网格。这里保留按钮可绘制状态，但把 command 包一层：
         逻辑禁用时点击无响应，视觉上切换为灰底 + 灰色图标。
+
+        失败时必须保持「未接管」状态：否则 command 未替换、state 却被包装器
+        转成 normal，会出现「看起来禁用、实际仍可点击」的危险假禁用。
         """
         entry = self._entries.get(widget)
         if entry is None or not isinstance(widget, tk.Button):
             return False
         if entry.soft:
             return True
-        entry.soft = True
         try:
-            entry.normal_bg = widget.cget('bg')
-            entry.normal_active_bg = widget.cget('activebackground')
-            entry.normal_fg = widget.cget('fg')
-            entry.normal_cursor = widget.cget('cursor')
-            entry.real_command = widget.cget('command')
+            bg = widget.cget('bg')
+            active_bg = widget.cget('activebackground')
+            fg = widget.cget('fg')
+            cursor = widget.cget('cursor')
+            real_command = widget.cget('command')
         except tk.TclError:
             return False
         try:
             widget.configure(command=lambda w=widget: self._invoke_soft(w))
         except tk.TclError:
             return False
+        entry.soft = True
+        entry.normal_bg = bg
+        entry.normal_active_bg = active_bg
+        entry.normal_fg = fg
+        entry.normal_cursor = cursor
+        entry.real_command = real_command
         self._apply_soft_state(widget, self._raw_disabled(widget))
         return True
 
     def is_soft_disabled(self, widget):
         entry = self._entries.get(widget)
         return bool(entry is not None and entry.soft and entry.soft_disabled)
+
+    def logical_state(self, widget):
+        """对外的逻辑启用态：不受 Tk 软禁用必须保持 normal 的呈现约束影响。
+
+        任何需要判断按钮是否可用的代码（键盘激活、无障碍、自动化）都应优先
+        使用本方法，而不是直接读 `cget('state')`。
+        """
+        return 'disabled' if self._is_disabled(widget) else 'normal'
 
     def set_soft_base_colors(self, widget, bg=None, active_bg=None, fg=None):
         """主题切换时更新软禁用按钮的「启用态」配色，并按当前状态重绘。"""
@@ -698,6 +749,14 @@ class ButtonIconController(object):
         widget.bind('<ButtonPress-1>', lambda event: self.tooltip.hide(), add='+')
         widget.bind('<Destroy>', lambda event: self.tooltip.hide(), add='+')
 
+    def bind_lifecycle(self):
+        """应用失焦/最小化时收起 Tooltip，避免置顶浮层压在其他窗口上。"""
+        try:
+            self.root.bind('<Unmap>', lambda event: self.tooltip.hide(), add='+')
+            self.root.bind('<FocusOut>', lambda event: self.tooltip.hide(), add='+')
+        except Exception:
+            pass
+
     # ------------------------------------------------------------------ 内部实现
     @staticmethod
     def _walk(widget):
@@ -754,7 +813,13 @@ class ButtonIconController(object):
             return None
         try:
             return widget.tk.call(name)
-        except tk.TclError:
+        except tk.TclError as exc:
+            if self.logger is not None:
+                try:
+                    self.logger("软禁用按钮命令执行失败(%s): %s" % (
+                        entry.spec.title, exc))
+                except Exception:
+                    pass
             return None
 
     def _apply_soft_state(self, widget, disabled):
@@ -764,8 +829,6 @@ class ButtonIconController(object):
         entry.soft_disabled = bool(disabled)
         color = self._icon_color(widget)
         image = self.renderer(entry.spec.icon, entry.size, color)
-        if image is None:
-            return
         if disabled:
             bg = self.color_getter('surface_alt')
             active_bg = bg
@@ -777,15 +840,19 @@ class ButtonIconController(object):
             fg = entry.normal_fg
             cursor = entry.normal_cursor or 'hand2'
         configure = self._originals.get(widget) or widget.configure
+        opts = dict(state='normal', bg=bg, activebackground=active_bg,
+                    fg=fg, cursor=cursor)
+        if image is not None:
+            opts['image'] = image
         try:
             # 关键：控件自身始终 normal，避免 Tk 对 image 做 disabled 点阵化。
-            configure(state='normal', image=image, bg=bg,
-                      activebackground=active_bg, fg=fg, cursor=cursor)
+            configure(**opts)
         except tk.TclError:
             return
-        entry.image = image
+        if image is not None:
+            entry.image = image
+            entry.press_image = None
         entry.color = color
-        entry.press_image = None
 
     def _icon_color(self, widget):
         entry = self._entries.get(widget)
@@ -793,6 +860,10 @@ class ButtonIconController(object):
             if entry.normal_fg:
                 return str(entry.normal_fg)
         if self._is_disabled(widget):
+            if isinstance(widget, ttk.Button):
+                # ttk 的 disabled 元素会对 image 再整体减淡一次；这里返回正常前景，
+                # 交给 ttk 只减淡一次，避免灰度叠加后对比度低于 3:1。
+                return self.color_getter('text')
             return self.color_getter('muted')
         if isinstance(widget, tk.Button):
             try:
@@ -822,6 +893,10 @@ class ButtonIconController(object):
                     opts = dict(args[0])
                     soft_state = opts.pop('state')
                     args = (opts,)
+                elif len(args) >= 2 and args[0] == 'state':
+                    # 兼容 Tk 的 configure('state', 'disabled') 双参数写法。
+                    soft_state = args[1]
+                    args = tuple(args[2:])
             result = original(*args, **kwargs)
             if entry is not None and entry.soft and not entry.soft_disabled:
                 # 主题/强调色切换会改这些颜色，同步缓存，重新启用时才能还原。
@@ -914,6 +989,7 @@ class ButtonIconController(object):
     def _on_destroy(self, event, widget):
         if getattr(event, 'widget', None) is not widget:
             return
+        self.tooltip.hide_for(widget)
         self._entries.pop(widget, None)
         self._originals.pop(widget, None)
         self._pressed.discard(widget)

@@ -69,4 +69,7 @@ Thumbs.db
 # Evidence artifacts are tracked intentionally; ignore only transient scratch files
 docs/evidence/**/*.tmp
 docs/evidence/**/latest.json
+docs/evidence/**/*-smoke.json
+docs/evidence/**/debug-*.py
+docs/evidence/**/scratch/
 

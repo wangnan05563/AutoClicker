@@ -209,9 +209,11 @@ def _hotkey_check(context):
         )
     error = str(hk.get("error") or "").strip()
     if error:
+        detail = error if error.startswith(
+            ('启动键', '紧急停止键', '热键')) else "热键注册失败：%s" % error
         return _check(
             "hotkey", "全局热键", STATUS_FAIL,
-            "热键注册失败：%s" % error,
+            detail,
             "1) 在设置页换用 F7/F9 等不常用按键；2) 关闭游戏/输入法/显卡驱动的同名热键；"
             "3) 重新点击“应用热键”并复查；若仍冲突，重启应用后再试。",
         )

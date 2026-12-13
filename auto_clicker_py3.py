@@ -627,9 +627,9 @@ class AutoClicker:
         self.root.after(2000, self.setup_hotkeys)
         self.root.after(2000, self._poll_hotkey_queue)
         self.root.after(3000, self.setup_tray_icon)
-        # 图标绘制约 0.5 秒（PIL 3 个图标）：窗口先可见，再在空闲回调补图标
-        self.root.after(1500, self._load_action_icons)
-        # 先完成首屏布局与映射，再让日志/图标/热键/托盘等冷启动重活进入事件队列，
+        # 图标绘制在 setup_ui 末尾随控件树完成；不再延迟二次覆盖，
+        # 避免旧 make_icon 管线与 ButtonIconController 抢夺 image。
+        # 先完成首屏布局与映射，再让日志/热键/托盘等冷启动重活进入事件队列，
         # 避免窗口在“未响应”状态下被阻塞十几秒（007 启动回退实测）。
         self.root.update_idletasks()
         if self.theme_mode == 'system':
@@ -1033,53 +1033,8 @@ class AutoClicker:
             except Exception as exc:
                 self._theme_button_error(attr, exc)
                 continue
-        icon_specs = (
-            ('start_btn', '_icon_play', 'play', 20, 'success'),
-            ('stop_btn', '_icon_stop', 'stop', 20, 'danger'),
-            ('test_btn', '_icon_target', 'touch_app', 16, 'primary'),
-        )
-        if not getattr(self, '_icons_ready', False):
-            return
-        for btn_attr, icon_attr, kind, size, key in icon_specs:
-            btn = getattr(self, btn_attr, None)
-            if not btn:
-                continue
-            controller = getattr(self, '_icon_ui', None)
-            if controller is not None and controller.is_soft_disabled(btn):
-                # 禁用态由 controller 用灰色字形绘制，不要再用启用态图标覆盖。
-                continue
-            size = self._icon_button_size(btn, size)
-            icon = self.make_icon(kind, size, pal.get('on_' + key, '#ffffff'))
-            if not icon:
-                continue
-            # 必须先让按钮持有新图，再替换 self._icon_* 的 Python 引用。
-            # 旧顺序（setattr 后再 configure）会先释放旧 PhotoImage 的最后一个
-            # Python 引用，而按钮仍在使用旧图；Tk 重绘/配置时可能触发
-            # 0x80000003 致命异常，try/except 与 sys.excepthook 都接不住。
-            try:
-                btn.configure(image=icon, compound='none')
-            except Exception:
-                continue
-            setattr(self, icon_attr, icon)
-
-    def _load_action_icons(self):
-        """窗口可见后补绘操作按钮图标，避免 PIL 绘制阻塞首屏。"""
-        if getattr(self, '_icons_ready', False):
-            return
-        # 先临时置 True 让 _recolor_action_buttons 进入图标分支；失败则回滚，
-        # 避免一次异常后永久认为图标已经加载完成。
-        self._icons_ready = True
-        try:
-            self._recolor_action_buttons(self._current_palette)
-        except Exception as exc:
-            self._icons_ready = False
-            try:
-                self.log_message("加载操作图标失败: %s: %s" % (
-                    type(exc).__name__, exc))
-            except Exception:
-                pass
-            return
-        self._icons_ready = True
+        # 图标统一由 ButtonIconController 负责：此处只更新按钮语义色，
+        # 不再设置 image，避免旧 make_icon 管线与 controller 双写同一按钮。
 
     # ==================== T08731 按钮图标化（图标 + Tooltip + 点击动画） ====================
     def _install_icon_ui(self):
@@ -1094,8 +1049,11 @@ class AutoClicker:
                 self._color,
                 self.make_icon,
                 dpi_ratio=self._icon_dpi_ratio(),
+                tooltip_width=280,
+                logger=self.log_message,
             )
             self._icon_ui = controller
+            controller.bind_lifecycle()
             controller.iconize_tree(self.root)
             # T08731：底部主操作按钮禁用时不再用 Tk 点阵（暂停/停止图标会糊成网格），
             # 改为灰底灰图标；点击由 controller 拦截，逻辑仍是禁用。
@@ -1106,8 +1064,6 @@ class AutoClicker:
             self.button_icon_stats = controller.stats()
             self._apply_main_action_sizes()
             self._bind_icon_tooltips()
-            # 弹出窗口（诊断/向导/确认框）在 <Map> 后自动补图标，避免遗漏后续新增弹窗。
-            self.root.bind_all('<Map>', self._on_toplevel_map, add='+')
         except Exception as exc:
             self._icon_ui = None
             self.button_icon_stats = {'iconized': 0, 'unmapped': [], 'failed': []}
@@ -1123,6 +1079,13 @@ class AutoClicker:
         except Exception:
             ratio = float(getattr(self, '_ui_dpi_ratio', 1.0) or 1.0)
         return max(1.0, min(ratio, 2.0))
+
+    def _ui_px(self, base):
+        """把 96dpi 基准的逻辑像素换算为当前 DPI 物理像素。"""
+        try:
+            return max(1, int(round(float(base) * self._icon_dpi_ratio())))
+        except Exception:
+            return max(1, int(base))
 
     def _apply_main_action_sizes(self):
         """图标化后给底部主操作按钮定尺寸（带 image 时 width/height 为像素）。"""
@@ -1169,30 +1132,6 @@ class AutoClicker:
                 controller.bind_tooltip(widget, title, description)
             except Exception:
                 pass
-
-    def _on_toplevel_map(self, event):
-        """任意 Toplevel 首次映射时补做图标化（幂等，按窗口去重）。"""
-        controller = getattr(self, '_icon_ui', None)
-        if controller is None:
-            return
-        try:
-            top = event.widget.winfo_toplevel()
-        except Exception:
-            return
-        if top is self.root:
-            return
-        seen = getattr(self, '_icon_tops_seen', None)
-        if seen is None:
-            seen = set()
-            self._icon_tops_seen = seen
-        key = str(top)
-        if key in seen:
-            return
-        seen.add(key)
-        try:
-            self.root.after_idle(lambda t=top: self._iconize_toplevel(t))
-        except Exception:
-            pass
 
     def _iconize_toplevel(self, top):
         """为指定弹窗内的按钮补图标并刷新覆盖率统计。"""
@@ -1253,6 +1192,10 @@ class AutoClicker:
                 return None
             if isinstance(focus, (tk.Entry, tk.Text, ttk.Entry, ttk.Combobox)):
                 return None
+            controller = getattr(self, '_icon_ui', None)
+            if controller is not None and hasattr(controller, 'is_soft_disabled'):
+                if controller.is_soft_disabled(focus):
+                    return None
             state = str(focus.cget('state')) if 'state' in focus.keys() else ''
             if state == 'disabled':
                 return None
@@ -1496,6 +1439,105 @@ class AutoClicker:
             print(MSG_SAVE_CONFIG_FAILED + str(e))
         try:
             self.log_message("界面模式：%s" % ("高级" if mode == 'advanced' else "简单"))
+        except Exception:
+            pass
+
+    def _compute_compact_layout(self):
+        """按「逻辑像素高度」判定紧凑布局，而不是物理像素。
+
+        660×480 是 96dpi 基准；125%~200% 下物理高度变为 600~960，但逻辑高度
+        仍是 480。旧实现直接比较物理高度，会在 175%/200% 误判为非紧凑，
+        设置页 2×2 被裁切且不再回退。
+        """
+        try:
+            height = int(self.root.winfo_height())
+        except Exception:
+            height = 0
+        if height <= 1:
+            height = int(getattr(self, '_window_h', 720) or 720)
+        try:
+            ratio = max(1.0, min(float(getattr(self, '_ui_dpi_ratio', 1.0)), 2.0))
+        except (TypeError, ValueError):
+            ratio = 1.0
+        return (height / ratio) <= 760
+
+    def _on_root_configure(self, event=None):
+        """主窗口尺寸变化后防抖重算紧凑布局；忽略子控件的 Configure。"""
+        if event is not None and getattr(event, 'widget', None) is not self.root:
+            return
+        after_id = getattr(self, '_compact_layout_after_id', None)
+        if after_id is not None:
+            try:
+                self.root.after_cancel(after_id)
+            except Exception:
+                pass
+        try:
+            self._compact_layout_after_id = self.root.after(80, self._recompute_compact_layout)
+        except Exception:
+            self._compact_layout_after_id = None
+
+    def _recompute_compact_layout(self):
+        self._compact_layout_after_id = None
+        self._apply_compact_layout()
+
+    def _apply_compact_layout(self, force=False):
+        """按当前紧凑状态重排设置卡片、运行台规则入口、宏目录与日志。"""
+        compact = self._compute_compact_layout()
+        if not force and compact == getattr(self, '_compact_layout', None):
+            return
+        self._compact_layout = compact
+        self._layout_settings_cards(compact)
+        rules_btn = getattr(self, 'run_rules_btn', None)
+        if rules_btn is not None:
+            try:
+                if compact:
+                    rules_btn.pack_forget()
+                elif not rules_btn.winfo_ismapped():
+                    kwargs = {'side': tk.LEFT}
+                    diag_btn = getattr(self, 'run_diag_btn', None)
+                    if diag_btn is not None and diag_btn.winfo_manager() == 'pack':
+                        kwargs['before'] = diag_btn
+                    rules_btn.pack(**kwargs)
+            except Exception:
+                pass
+        macro_dir = getattr(self, 'macro_dir_label', None)
+        if macro_dir is not None:
+            try:
+                if compact:
+                    macro_dir.pack_forget()
+                elif not macro_dir.winfo_ismapped():
+                    macro_dir.pack(side=tk.LEFT)
+            except Exception:
+                pass
+        # 只展开由紧凑布局自动折叠的日志；用户手动收起的不强行展开。
+        if (not compact and getattr(self, '_log_collapsed', False)
+                and getattr(self, '_log_auto_collapsed', False)):
+            try:
+                self.toggle_log_collapse(auto=True)
+            except Exception:
+                pass
+
+    def _layout_settings_cards(self, compact):
+        """设置页四卡：紧凑单列，非紧凑恢复 2×2（可随窗口最大化实时切换）。"""
+        cards = getattr(self, '_settings_cards', None)
+        if not cards or not hasattr(self, 'settings_grid'):
+            return
+        try:
+            if compact:
+                for idx, card in enumerate(cards):
+                    card.grid_configure(row=idx, column=0, sticky='ew',
+                                        padx=0, pady=(0, 4))
+                self.settings_grid.grid_columnconfigure(0, weight=1, uniform='')
+                self.settings_grid.grid_columnconfigure(1, weight=0, uniform='')
+            else:
+                positions = ((0, 0), (0, 1), (1, 0), (1, 1))
+                pads = (((0, 4), (0, 4)), (0, (0, 4)), ((0, 4), 0), (0, 0))
+                for card, (row, col), pad in zip(cards, positions, pads):
+                    px, py = pad if isinstance(pad, tuple) else (pad, 0)
+                    card.grid_configure(row=row, column=col, sticky='nsew',
+                                        padx=px, pady=py)
+                self.settings_grid.grid_columnconfigure(0, weight=1, uniform='settings')
+                self.settings_grid.grid_columnconfigure(1, weight=1, uniform='settings')
         except Exception:
             pass
 
@@ -3264,8 +3306,8 @@ class AutoClicker:
         win = tk.Toplevel(self.root)
         self._diagnostics_window = win
         win.title("诊断中心 · AutoClicker")
-        win.geometry("780x560")
-        win.minsize(680, 480)
+        win.geometry("%dx%d" % (self._ui_px(780), self._ui_px(560)))
+        win.minsize(self._ui_px(680), self._ui_px(480))
         win.configure(bg=pal['bg'])
         if self.root.winfo_viewable():
             win.transient(self.root)
@@ -3655,10 +3697,10 @@ class AutoClicker:
         # T08731：向导高度按屏幕收敛（1280x720 下 680 高会把底部按钮裁掉），
         # 内容区改为可滚动，底部「上一步/下一步/跳过」始终可见。
         _sw, _sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
-        _wiz_w = max(640, min(820, _sw - 80))
-        _wiz_h = max(500, min(680, _sh - 120))
+        _wiz_w = min(self._ui_px(820), max(self._ui_px(640), _sw - self._ui_px(80)))
+        _wiz_h = min(self._ui_px(680), max(self._ui_px(500), _sh - self._ui_px(120)))
         win.geometry("%dx%d" % (_wiz_w, _wiz_h))
-        win.minsize(min(760, _wiz_w), min(520, _wiz_h))
+        win.minsize(min(self._ui_px(760), _wiz_w), min(self._ui_px(520), _wiz_h))
         win.configure(bg=pal['bg'])
         win.transient(self.root)
         win.protocol("WM_DELETE_WINDOW", self._onboarding_skip)
@@ -3710,6 +3752,29 @@ class AutoClicker:
 
         host.bind('<Configure>', _on_host_configure)
         canvas.bind('<Configure>', _on_canvas_configure)
+
+        def _on_wizard_wheel(event):
+            # 向导打开时主页面仍在其下方；root.bind_all 的滚轮会滚错画布。
+            # 在 Toplevel 层拦截并 return break，让滚轮只作用于向导正文。
+            try:
+                num = getattr(event, 'num', None)
+                if num == 4:
+                    direction = -1
+                elif num == 5:
+                    direction = 1
+                else:
+                    direction = -1 if getattr(event, 'delta', 0) > 0 else 1
+                canvas.yview_scroll(direction * 3, 'units')
+            except Exception:
+                pass
+            return 'break'
+
+        for _seq in ('<MouseWheel>', '<Button-4>', '<Button-5>'):
+            try:
+                win.bind(_seq, _on_wizard_wheel, add='+')
+            except Exception:
+                pass
+
         self._wizard_canvas = canvas
         self._wizard_step_frames = []
 
@@ -3730,7 +3795,7 @@ class AutoClicker:
                            font=('微软雅黑', 10, 'bold'), anchor=tk.W).pack(anchor=tk.W)
             tk.Label(row, text=tpl['description'], bg=pal['surface'], fg=pal['muted'],
                      font=('微软雅黑', 9), justify=tk.LEFT,
-                     wraplength=680).pack(anchor=tk.W, padx=(24, 0))
+                     wraplength=self._ui_px(680)).pack(anchor=tk.W, padx=(24, 0))
         preview = tk.LabelFrame(step1, text="模板摘要", bg=pal['surface'], fg=pal['text'],
                                 font=('微软雅黑', 9, 'bold'), padx=10, pady=6)
         preview.pack(fill=tk.X, pady=(8, 0))
@@ -3745,7 +3810,7 @@ class AutoClicker:
                  font=('微软雅黑', 13, 'bold')).pack(anchor=tk.W)
         tk.Label(step2, text="拖拽框选区域，或单击取一个点；也可以直接使用当前鼠标位置。",
                  bg=pal['bg'], fg=pal['muted'], font=('微软雅黑', 9),
-                 wraplength=690).pack(anchor=tk.W, pady=(2, 8))
+                 wraplength=self._ui_px(690)).pack(anchor=tk.W, pady=(2, 8))
         target_box = tk.Frame(step2, bg=pal['surface'], highlightthickness=1,
                               highlightbackground=pal['border'], padx=14, pady=14)
         target_box.pack(fill=tk.X)
@@ -3759,7 +3824,7 @@ class AutoClicker:
                    command=self._wizard_use_cursor).pack(side=tk.LEFT)
         tk.Label(step2, text="提示：选“保持在线”时只会移动鼠标，不会点击；选签到/连点才会执行点击。",
                  bg=pal['bg'], fg=pal['muted'], font=('微软雅黑', 9),
-                 wraplength=690).pack(anchor=tk.W, pady=(10, 0))
+                 wraplength=self._ui_px(690)).pack(anchor=tk.W, pady=(10, 0))
         self._wizard_step_frames.append(step2)
 
         # 第 3 步：热键
@@ -3790,7 +3855,7 @@ class AutoClicker:
                      anchor=tk.W, pady=(10, 0))
         tk.Label(step3, text="完成后点「完成并进入运行台」，再按 F6 或点底部「启动」开始。",
                  bg=pal['bg'], fg=pal['muted'], font=('微软雅黑', 9),
-                 wraplength=690).pack(anchor=tk.W, pady=(12, 0))
+                 wraplength=self._ui_px(690)).pack(anchor=tk.W, pady=(12, 0))
         self._wizard_step_frames.append(step3)
 
         footer = tk.Frame(win, bg=pal['bg'], padx=18, pady=12)
@@ -3896,7 +3961,7 @@ class AutoClicker:
         for line in lines:
             tk.Label(card, text=str(line), bg=pal['surface'], fg=pal['text'],
                      font=('微软雅黑', 10), justify=tk.LEFT, anchor=tk.W,
-                     wraplength=470).pack(anchor=tk.W, pady=2)
+                     wraplength=self._ui_px(470)).pack(anchor=tk.W, pady=2)
 
         self._start_confirm_remember_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(win, text="以后不再显示此确认（可在设置中重新开启）",
@@ -3983,7 +4048,7 @@ class AutoClicker:
         for line in _run_report.build_end_lines(stats):
             tk.Label(card, text=str(line), bg=pal['surface'], fg=pal['text'],
                      font=('微软雅黑', 10), justify=tk.LEFT, anchor=tk.W,
-                     wraplength=470).pack(anchor=tk.W, pady=2)
+                     wraplength=self._ui_px(470)).pack(anchor=tk.W, pady=2)
 
         btns = ttk.Frame(win)
         btns.pack(fill=tk.X, padx=22, pady=(8, 18))
@@ -4290,10 +4355,8 @@ class AutoClicker:
                 
     def setup_ui(self):
         """信息架构：顶部状态条 + 左侧 4 导航 + 底部固定操作条（FR-24）。"""
-        self._icons_ready = False
-        # AC-05：1000×720 默认窗口在 1024×768 屏幕上内容视口约 509px。
-        # 记录页固定左右分栏、设置页固定 2×2；日志正文在紧凑窗口默认折叠。
-        self._compact_layout = getattr(self, '_window_h', 720) <= 760
+        # AC-05：窗口高度按逻辑像素判定，DPI 放大后仍能得到与 96dpi 一致的紧凑程度。
+        self._compact_layout = self._compute_compact_layout()
         self.root.minsize(getattr(self, '_min_w', 600), getattr(self, '_min_h', 420))
 
         main_container = ttk.Frame(self.root)
@@ -4309,8 +4372,9 @@ class AutoClicker:
         nav_panel = ttk.Frame(body, padding=(6, 8, 4, 8))
         nav_panel.pack(side=tk.LEFT, fill=tk.Y)
         nav_panel.pack_propagate(False)
-        # T08731：导航改为纯图标（60px），正文视口比旧 156px 文本导航更宽。
-        nav_panel.configure(width=60)
+        # T08731：导航改为纯图标（60px 逻辑宽），正文视口比旧 156px 文本导航更宽。
+        self._nav_width = self._ui_px(60)
+        nav_panel.configure(width=self._nav_width)
         content_host = ttk.Frame(body)
         content_host.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         content_host.grid_rowconfigure(0, weight=1)
@@ -4322,8 +4386,13 @@ class AutoClicker:
         self.main_canvas = None
         self.run_page = self._create_page(content_host, 'run', padding=10)
         self.rules_page = self._create_page(content_host, 'rules', padding=14)
-        self.records_page = self._create_page(content_host, 'records', padding=14)
-        self.settings_page = self._create_page(content_host, 'settings', padding=14)
+        # 记录/设置页内部已有卡片间距，横向再留 14px 会把 660 默认窗口的
+        # 请求宽顶到 607/591（画布仅 585），在兼容性检查里表现为横向溢出。
+        # 只收横向 padding，纵向留白保持不变。
+        self.records_page = self._create_page(
+            content_host, 'records', padding=(0, 14, 0, 14))
+        self.settings_page = self._create_page(
+            content_host, 'settings', padding=(2, 14, 2, 14))
         self.main_frame = self.run_page
         self._bind_main_mousewheel()
 
@@ -4342,7 +4411,7 @@ class AutoClicker:
             btn.pack(fill=tk.X, pady=2)
             self.nav_buttons[key] = btn
         self._nav_hint_label = ttk.Label(
-            nav_panel, text="F6\nESC", font=('微软雅黑', 7),
+            nav_panel, text="F6\nF8/ESC", font=('微软雅黑', 7),
             foreground=self._color('muted'), justify=tk.CENTER,
             anchor=tk.CENTER)
         self._nav_hint_label.pack(side=tk.BOTTOM, pady=8)
@@ -4428,7 +4497,7 @@ class AutoClicker:
             tk.Label(warn_bar,
                      text="注意：Wayland 会话不支持模拟输入，启动已禁用",
                      bg=self._color('warning'), fg=self._color('on_warning'),
-                     font=('微软雅黑', 9, 'bold'), wraplength=500,
+                     font=('微软雅黑', 9, 'bold'), wraplength=self._ui_px(500),
                      justify=tk.LEFT, anchor=tk.W).pack(
                          side=tk.LEFT, fill=tk.X, expand=True, padx=(10, 6), pady=5)
             tk.Button(warn_bar, text="详情", command=self.show_input_diag,
@@ -4508,7 +4577,7 @@ class AutoClicker:
         self.run_summary_label = ttk.Label(
             dashboard_right, text=self._run_summary_text(),
             font=('微软雅黑', 9), justify=tk.LEFT,
-            wraplength=360,
+            wraplength=self._ui_px(360),
             foreground=self._color('muted'))
         self.run_summary_label.pack(anchor=tk.W, pady=(4, 0))
         self.run_next_label = ttk.Label(
@@ -4520,7 +4589,7 @@ class AutoClicker:
         self.run_error_label = ttk.Label(
             dashboard_right, textvariable=self.run_error_var,
             font=('微软雅黑', 9), foreground=self._color('danger'),
-            wraplength=360, justify=tk.LEFT)
+            wraplength=self._ui_px(360), justify=tk.LEFT)
         # 仅在异常/输入不可用时 pack，不占用正常布局高度
 
         run_actions = ttk.Frame(dashboard_right)
@@ -4794,7 +4863,7 @@ class AutoClicker:
         self.target_window_var = tk.StringVar(value=str(self.config.get('target_window_keyword', '')))
         self.target_window_entry = ttk.Entry(
             target_container, textvariable=self.target_window_var,
-            font=('微软雅黑', 11), width=20)
+            font=('微软雅黑', 11), width=18)
         self.target_window_entry.pack(side=tk.LEFT, padx=(5, 0))
 
         # 点击次数上限（CX-02）
@@ -4962,7 +5031,7 @@ class AutoClicker:
         self.schedule_periods_var = tk.StringVar(
             value=_engine_periods_to_text(sched_cfg.get('periods') or []))
         self.schedule_periods_entry = ttk.Entry(
-            periods_row, textvariable=self.schedule_periods_var, width=34)
+            periods_row, textvariable=self.schedule_periods_var, width=28)
         self.schedule_periods_entry.pack(side=tk.LEFT, padx=(6, 4))
         ttk.Label(periods_row, text="例 09:00-30;13:00-30;18:00-0",
                   foreground=self._color('muted')).pack(side=tk.LEFT)
@@ -5010,7 +5079,7 @@ class AutoClicker:
         self.history_summary_var = tk.StringVar(value=_history.summary_text(self.run_history))
         self.history_summary_label = ttk.Label(
             history_head, textvariable=self.history_summary_var,
-            font=('微软雅黑', 9, 'bold'), wraplength=280, justify=tk.LEFT)
+            font=('微软雅黑', 9, 'bold'), wraplength=self._ui_px(280), justify=tk.LEFT)
         self.history_summary_label.pack(anchor=tk.W, fill=tk.X)
         history_actions = ttk.Frame(self.history_card)
         history_actions.pack(fill=tk.X, pady=(6, 0))
@@ -5026,7 +5095,7 @@ class AutoClicker:
         self.history_empty_label = ttk.Label(
             self.history_card, text="完成一次运行后，这里显示成功率与时长趋势。",
             font=('微软雅黑', 8), foreground=self._color('muted'),
-            wraplength=280, justify=tk.LEFT)
+            wraplength=self._ui_px(280), justify=tk.LEFT)
         self.history_empty_label.pack(anchor=tk.W)
         self.root.after(50, self.refresh_run_history)
 
@@ -5039,7 +5108,7 @@ class AutoClicker:
             text="只记录点击、按键与延时，不记录鼠标连续轨迹；录制/回放期间请先停止自动点击。"
                  "Esc / F8 可随时急停，录制结束自动保存为可读 JSON。",
             font=('微软雅黑', 8), foreground=self._color('muted'),
-            wraplength=460, justify=tk.LEFT).pack(anchor=tk.W, fill=tk.X)
+            wraplength=self._ui_px(460), justify=tk.LEFT).pack(anchor=tk.W, fill=tk.X)
 
         macro_record_row = ttk.Frame(self.macro_card)
         macro_record_row.pack(fill=tk.X, pady=(8, 3))
@@ -5152,11 +5221,11 @@ class AutoClicker:
         self.macro_detail_label = ttk.Label(
             self.macro_card, textvariable=self.macro_detail_var,
             font=('微软雅黑', 8), foreground=self._color('muted'),
-            wraplength=560, justify=tk.LEFT)
+            wraplength=self._ui_px(560), justify=tk.LEFT)
         self.macro_detail_label.pack(anchor=tk.W, fill=tk.X, pady=(0, 4))
 
         self.macro_preview = tk.Text(
-            self.macro_card, height=5, state=tk.DISABLED,
+            self.macro_card, height=5, width=1, state=tk.DISABLED,
             font=('Consolas', 8), bg=self._color('surface'), fg=self._color('fg'),
             relief=tk.FLAT, padx=5, pady=3, highlightthickness=0)
         self.macro_preview.pack(fill=tk.X)
@@ -5263,7 +5332,7 @@ class AutoClicker:
             value="检查输入后端、热键、自启、权限、打包资源、崩溃记录、会话与 DPI。")
         self.diag_issue_label = ttk.Label(
             diag_card, textvariable=self.diag_issue_var,
-            font=('微软雅黑', 9), wraplength=430, justify=tk.LEFT)
+            font=('微软雅黑', 9), wraplength=self._ui_px(430), justify=tk.LEFT)
         self.diag_issue_label.pack(anchor=tk.W, fill=tk.X, pady=(6, 8))
         diag_btns = ttk.Frame(diag_card)
         diag_btns.pack(fill=tk.X)
@@ -5321,21 +5390,24 @@ class AutoClicker:
                   font=('微软雅黑', 7), foreground=self._color('muted')).pack(anchor=tk.W)
 
         # T08731 后续：660x480 紧凑窗口下设置页改单列，避免 2×2 卡片把按钮挤到裁切。
-        if getattr(self, '_compact_layout', False):
-            for _idx, _card in enumerate((theme_card, safety_card, diag_card, about_card)):
-                _card.grid_configure(row=_idx, column=0, sticky='ew',
-                                     padx=0, pady=(0, 4))
-            self.settings_grid.grid_columnconfigure(0, weight=1, uniform='')
-            self.settings_grid.grid_columnconfigure(1, weight=0, uniform='')
+        self._settings_cards = (theme_card, safety_card, diag_card, about_card)
+        self._layout_settings_cards(self._compact_layout)
 
         # 更新状态标签引用
         self.status_label = self.status_text_label
         self._macro_update_controls()
         # AC-05：紧凑窗口默认折叠日志正文，仅保留工具栏，避免记录页纵向滚动。
+        # 记录折叠来源，窗口恢复非紧凑时才自动展开；用户手动收起的不会被覆盖。
+        self._log_auto_collapsed = False
         if getattr(self, '_compact_layout', False) and not getattr(self, '_log_collapsed', False):
-            self.toggle_log_collapse()
+            self.toggle_log_collapse(auto=True)
         self.refresh_macro_list()
         self._apply_ui_mode()
+        self._apply_compact_layout(force=True)
+        try:
+            self.root.bind('<Configure>', self._on_root_configure, add='+')
+        except Exception:
+            pass
         self._install_icon_ui()
         self._show_page('run')
         
@@ -5379,11 +5451,22 @@ class AutoClicker:
                     "%s %s 注册失败：%s" % (label, key, exc)) from exc
             self._hk_keys.append(key)
 
-        bind(start_k, lambda: self._hotkey_queue.put('toggle'), '启动键')
-        bind(emer_k, lambda: self._hotkey_queue.put('emergency'), '紧急停止键')
-        # M12：emer_k 本身就是 esc 时不再重复注册固定 Esc
-        if emer_k.lower() != 'esc':
-            bind('esc', lambda: self._hotkey_queue.put('emergency'), '紧急停止键')
+        start_len = len(self._hk_keys)
+        try:
+            bind(start_k, lambda: self._hotkey_queue.put('toggle'), '启动键')
+            bind(emer_k, lambda: self._hotkey_queue.put('emergency'), '紧急停止键')
+            # M12：emer_k 本身就是 esc 时不再重复注册固定 Esc
+            if emer_k.lower() != 'esc':
+                bind('esc', lambda: self._hotkey_queue.put('emergency'), '紧急停止键')
+        except Exception:
+            # 函数自身也要保证原子性：第二个键失败时不能留下半注册的 F6。
+            for key in self._hk_keys[start_len:]:
+                try:
+                    kb.remove_hotkey(key)
+                except Exception:
+                    pass
+            del self._hk_keys[start_len:]
+            raise
         return {start_k.lower(), emer_k.lower(), 'esc'}
 
     def _register_macro_hotkeys(self, kb, raw_macro_hotkeys, reserved):
@@ -6874,17 +6957,19 @@ class AutoClicker:
         except Exception as e:
             print(f"复制日志失败: {e}")
 
-    def toggle_log_collapse(self):
-        """折叠/展开日志内容区（UI-01）"""
+    def toggle_log_collapse(self, auto=False):
+        """折叠/展开日志内容区（UI-01）；auto 标记来自紧凑布局的自动折叠。"""
         try:
             if getattr(self, '_log_collapsed', False):
                 self.log_inner.pack(fill=tk.BOTH, expand=True)
                 self.log_toggle_btn.config(text="收起")
                 self._log_collapsed = False
+                self._log_auto_collapsed = False
             else:
                 self.log_inner.pack_forget()
                 self.log_toggle_btn.config(text="展开")
                 self._log_collapsed = True
+                self._log_auto_collapsed = bool(auto)
         except Exception:
             pass
 
