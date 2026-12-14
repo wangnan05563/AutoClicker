@@ -561,14 +561,20 @@ try {
         }
     } elseif (($gh = Get-Command gh -ErrorAction SilentlyContinue) -and $repoOk) {
         Write-Host "==> 通过 gh 创建/更新 Release $relTag 并上传发布包..." -ForegroundColor Cyan
-        & gh -C $gitDir release delete $relTag --yes 2>$null
+        # gh 没有 -C 参数；显式用 --repo 定位，避免依赖当前工作目录。
+        $repoSlug = if ($remoteUrl -match 'github\.com[:/]([^/]+)/(.+?)(?:\.git)?$') {
+            "$($Matches[1])/$($Matches[2])"
+        } else { '' }
+        $repoArgs = if ($repoSlug) { @('--repo', $repoSlug) } else { @() }
+        & gh release delete $relTag --yes @repoArgs 2>$null
         [void](Invoke-GitCommand -GitDir $gitDir -Arguments @('push', 'origin', ":refs/tags/$relTag"))
         [void](Invoke-GitCommand -GitDir $gitDir -Arguments @('tag', '-d', $relTag))
         $ghAssets = @($zipPath)
         if ($installerPath) { $ghAssets += $installerPath }
-        & gh -C $gitDir release create $relTag @ghAssets --title $relName --notes $relNotes --latest 2>$null
-        if ($LASTEXITCODE -eq 0) { Write-Host "[OK] Release 已创建: $relTag" -ForegroundColor Green }
-        else { Write-Warning "gh release create 失败（退出码 $LASTEXITCODE）；源码已推送，可稍后手动发布 Release。" }
+        & gh release create $relTag @ghAssets --title $relName --notes $relNotes --latest @repoArgs 2>$null
+        $ghRc = $LASTEXITCODE
+        if ($ghRc -eq 0) { Write-Host "[OK] Release 已创建: $relTag" -ForegroundColor Green }
+        else { Write-Warning "gh release create 失败（退出码 $ghRc）；源码已推送，可稍后手动发布 Release。" }
     } else {
         Write-Host "[提示] 未配置 GH_TOKEN（.env 或环境变量）且未安装 gh，跳过 GitHub Release 创建（源码已推送）。" -ForegroundColor Yellow
         Write-Host "       本地发布包: $zipPath" -ForegroundColor Gray
