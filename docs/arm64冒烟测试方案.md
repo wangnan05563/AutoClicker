@@ -60,6 +60,6 @@ docker run --rm --platform linux/arm64 -v /path/AutoClicker:/work -w /work \
 
 ## 本次回写
 
-- 报告：`D:\code\otherProjects\AutoClicker\docs\arm64冒烟测试方案.md`
+- 报告：`D:\Code\otherProjects\AutoClicker\docs\arm64冒烟测试方案.md`
 - 未执行：无 arm64 环境；T05276 `done`，`verified=false`。
 - 借用环境到位后按本方案执行，结果回写本任务，不另建派生单。

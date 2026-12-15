@@ -2,7 +2,7 @@
 
 - 报告日期：2026-12-08（2026-12-09 补充覆盖率口径与质量门收口）
 - 项目：AutoClicker / projectKey `AutoClicker` / 版本 2.0.2（构建号 20261208-001）
-- 源码：`D:\code\otherProjects\AutoClicker`
+- 源码：`D:\Code\otherProjects\AutoClicker`
 - 服务：SonarQube Community Build 26.1.0.118079（`http://localhost:9000`）
 - 扫描器：SonarScanner CLI 8.0.1.6346（`D:\tools\sonar\sonar-scanner-8.0.1.6346-windows-x64`）
 - 扫描入口：`sonarqube-mcp-server 1.14.0.2351`（MCP stdio）+ `sonar-scanner`；查询走 MCP `search_sonar_issues_in_projects` / `get_project_quality_gate_status` / `search_security_hotspots`
@@ -71,7 +71,7 @@
 ## 6. 生产构建
 
 - 命令：`scripts\build_package.ps1`（PyInstaller onedir / windowed）
-- 产物：`D:\code\otherProjects\AutoClicker\release\dist\AutoClicker\AutoClicker.exe`（5,044,030 字节；目录总大小 44.69 MB）
+- 产物：`D:\Code\otherProjects\AutoClicker\release\dist\AutoClicker\AutoClicker.exe`（5,044,030 字节；目录总大小 44.69 MB）
 - 版本：2.0.2 / Build 20261209-002（2026-12-09 04:44 重建）
 - 启动验证：04:46 启动后持续存活 50 秒以上（PID 25264，内存 39 MB → 52 MB 稳定），无崩溃、无 Warning；验证后手动结束。构建脚本内置的窗口级冒烟在当前无交互桌面会话中停在等待窗口阶段，故以进程存活 + 退出码作为回归依据。
 
