@@ -151,6 +151,7 @@ MSG_IMPORT_MULTI_POINT = "导入多点配置"
 MSG_INLINE_DIAGNOSTIC = "行内诊断：%s；可点“诊断”查看环境检查。"
 MSG_PLAYBACK_STOPPED = "回放已停止"
 GEOMETRY_OFFSET = "+%d+%d"
+GEOMETRY_SIZE = "%dx%d"
 
 
 # ==================== P2 矢量图标绘制（UI-02） ====================
@@ -431,6 +432,32 @@ elif IS_LINUX:
         print(f"Linux单实例检查失败: {e}")
 
 
+def _wizard_sync_scrollbar(host, canvas, vbar):
+    """向导正文超出可视区时显示纵向滚动条，否则隐藏。"""
+    try:
+        need = host.winfo_reqheight() > canvas.winfo_height() + 1
+        if need:
+            if not vbar.winfo_ismapped():
+                vbar.grid()
+        elif vbar.winfo_ismapped():
+            vbar.grid_remove()
+    except Exception:
+        pass
+
+
+def _wizard_wheel_direction(event):
+    """把滚轮事件转换为滚动方向：负值向上，正值向下。"""
+    try:
+        num = getattr(event, 'num', None)
+        if num == 4:
+            return -1
+        if num == 5:
+            return 1
+        return -1 if getattr(event, 'delta', 0) > 0 else 1
+    except Exception:
+        return 0
+
+
 class AutoClicker:
     def __init__(self, root):
         self.root = root
@@ -448,7 +475,7 @@ class AutoClicker:
         self._window_w = win_w
         self._window_h = win_h
         self._ui_dpi_ratio = dpi_ratio
-        self.root.geometry("%dx%d" % (win_w, win_h))
+        self.root.geometry(GEOMETRY_SIZE % (win_w, win_h))
         self._min_w = min(int(600 * dpi_ratio), win_w)
         self._min_h = min(int(440 * dpi_ratio), win_h)
         self.root.minsize(self._min_w, self._min_h)
@@ -815,7 +842,7 @@ class AutoClicker:
         icon = self._icon_factory().image(name, size, color, glyph_ratio)
         if icon is not None:
             return icon
-        if glyph_ratio != 1.0:
+        if abs(glyph_ratio - 1.0) > 1e-9:
             # 只有字体渲染才支持字形缩放；手绘图标没有对应变体。
             return None
         drawer = _ICON_DRAWERS.get(name)
@@ -1487,28 +1514,39 @@ class AutoClicker:
             return
         self._compact_layout = compact
         self._layout_settings_cards(compact)
+        self._layout_compact_rules_button(compact)
+        self._layout_compact_macro_dir(compact)
+        self._restore_auto_collapsed_log(compact)
+
+    def _layout_compact_rules_button(self, compact):
         rules_btn = getattr(self, 'run_rules_btn', None)
-        if rules_btn is not None:
-            try:
-                if compact:
-                    rules_btn.pack_forget()
-                elif not rules_btn.winfo_ismapped():
-                    kwargs = {'side': tk.LEFT}
-                    diag_btn = getattr(self, 'run_diag_btn', None)
-                    if diag_btn is not None and diag_btn.winfo_manager() == 'pack':
-                        kwargs['before'] = diag_btn
-                    rules_btn.pack(**kwargs)
-            except Exception:
-                pass
+        if rules_btn is None:
+            return
+        try:
+            if compact:
+                rules_btn.pack_forget()
+            elif not rules_btn.winfo_ismapped():
+                kwargs = {'side': tk.LEFT}
+                diag_btn = getattr(self, 'run_diag_btn', None)
+                if diag_btn is not None and diag_btn.winfo_manager() == 'pack':
+                    kwargs['before'] = diag_btn
+                rules_btn.pack(**kwargs)
+        except Exception:
+            pass
+
+    def _layout_compact_macro_dir(self, compact):
         macro_dir = getattr(self, 'macro_dir_label', None)
-        if macro_dir is not None:
-            try:
-                if compact:
-                    macro_dir.pack_forget()
-                elif not macro_dir.winfo_ismapped():
-                    macro_dir.pack(side=tk.LEFT)
-            except Exception:
-                pass
+        if macro_dir is None:
+            return
+        try:
+            if compact:
+                macro_dir.pack_forget()
+            elif not macro_dir.winfo_ismapped():
+                macro_dir.pack(side=tk.LEFT)
+        except Exception:
+            pass
+
+    def _restore_auto_collapsed_log(self, compact):
         # 只展开由紧凑布局自动折叠的日志；用户手动收起的不强行展开。
         if (not compact and getattr(self, '_log_collapsed', False)
                 and getattr(self, '_log_auto_collapsed', False)):
@@ -3186,7 +3224,7 @@ class AutoClicker:
         hotkey['emergency'] = str(self.config.get(
             'hotkey_emergency', hotkey.get('emergency', 'f8')))
         try:
-            screen = "%dx%d" % (self.root.winfo_screenwidth(), self.root.winfo_screenheight())
+            screen = GEOMETRY_SIZE % (self.root.winfo_screenwidth(), self.root.winfo_screenheight())
         except Exception:
             screen = ''
         return {
@@ -3306,7 +3344,7 @@ class AutoClicker:
         win = tk.Toplevel(self.root)
         self._diagnostics_window = win
         win.title("诊断中心 · AutoClicker")
-        win.geometry("%dx%d" % (self._ui_px(780), self._ui_px(560)))
+        win.geometry(GEOMETRY_SIZE % (self._ui_px(780), self._ui_px(560)))
         win.minsize(self._ui_px(680), self._ui_px(480))
         win.configure(bg=pal['bg'])
         if self.root.winfo_viewable():
@@ -3662,21 +3700,26 @@ class AutoClicker:
     def _onboarding_skip(self):
         self._finish_onboarding(_onboarding.SAFE_ID, skipped=True)
 
-    def show_onboarding_wizard(self, force=False):
-        """FR-01：选场景 → 取目标 → 确认热键；可跳过，设置页可重开。"""
-        if getattr(self, '_wizard_window', None) is not None:
-            try:
-                self._wizard_window.lift()
-                self._wizard_window.focus_force()
-            except Exception:
-                pass
-            return
-        if not force and not getattr(self, 'first_run', False):
-            return
+    def _focus_wizard_window(self):
         try:
-            pal = self._resolve_palette()
+            self._wizard_window.lift()
+            self._wizard_window.focus_force()
         except Exception:
-            pal = _theme_resolve_palette('light')
+            pass
+
+    def _resolve_wizard_palette(self):
+        try:
+            return self._resolve_palette()
+        except Exception:
+            return _theme_resolve_palette('light')
+
+    def _wizard_size(self):
+        _sw, _sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+        wiz_w = min(self._ui_px(820), max(self._ui_px(640), _sw - self._ui_px(80)))
+        wiz_h = min(self._ui_px(680), max(self._ui_px(500), _sh - self._ui_px(120)))
+        return wiz_w, wiz_h
+
+    def _init_wizard_state(self, force):
         self._wizard_force = bool(force)
         self._wizard_step = 1
         self._wizard_click_area = dict(self.config.get('click_area') or {})
@@ -3691,15 +3734,67 @@ class AutoClicker:
         self._wizard_hotkey_emergency_var = tk.StringVar(
             value=str(self.config.get('hotkey_emergency', 'f8')).upper())
 
+    def _bind_wizard_scroll(self, win, canvas, host, host_id, vbar):
+        """向导正文滚动区：同步滚动条并拦截滚轮，避免滚到主页面。"""
+        def _on_host_configure(_event=None):
+            canvas.configure(scrollregion=canvas.bbox('all'))
+            _wizard_sync_scrollbar(host, canvas, vbar)
+
+        def _on_canvas_configure(event):
+            canvas.itemconfigure(host_id, width=event.width)
+            _wizard_sync_scrollbar(host, canvas, vbar)
+
+        def _on_wheel(event):
+            # 向导打开时主页面仍在其下方；root.bind_all 的滚轮会滚错画布。
+            # 在 Toplevel 层拦截并 return break，让滚轮只作用于向导正文。
+            try:
+                canvas.yview_scroll(_wizard_wheel_direction(event) * 3, 'units')
+            except Exception:
+                pass
+            return 'break'
+
+        host.bind(EVENT_CONFIGURE, _on_host_configure)
+        canvas.bind(EVENT_CONFIGURE, _on_canvas_configure)
+        for _seq in ('<MouseWheel>', '<Button-4>', '<Button-5>'):
+            try:
+                win.bind(_seq, _on_wheel, add='+')
+            except Exception:
+                pass
+
+    def _show_wizard_window(self, win):
+        try:
+            win.update_idletasks()
+            if self.root.winfo_viewable():
+                w = win.winfo_width()
+                h = win.winfo_height()
+                x = self.root.winfo_rootx() + max(0, (self.root.winfo_width() - w) // 2)
+                y = self.root.winfo_rooty() + max(0, (self.root.winfo_height() - h) // 2)
+                # 不越出屏幕（1280x720 下窗口中心可能把标题栏顶到屏幕外）
+                x = max(8, min(x, self.root.winfo_screenwidth() - w - 8))
+                y = max(8, min(y, self.root.winfo_screenheight() - h - 48))
+                win.geometry(GEOMETRY_OFFSET % (x, y))
+                win.grab_set()
+            win.focus_force()
+        except Exception:
+            pass
+
+    def show_onboarding_wizard(self, force=False):
+        """FR-01：选场景 → 取目标 → 确认热键；可跳过，设置页可重开。"""
+        if getattr(self, '_wizard_window', None) is not None:
+            self._focus_wizard_window()
+            return
+        if not force and not getattr(self, 'first_run', False):
+            return
+        pal = self._resolve_wizard_palette()
+        self._init_wizard_state(force)
+
         win = tk.Toplevel(self.root)
         self._wizard_window = win
         win.title("首启向导 · AutoClicker")
         # T08731：向导高度按屏幕收敛（1280x720 下 680 高会把底部按钮裁掉），
         # 内容区改为可滚动，底部「上一步/下一步/跳过」始终可见。
-        _sw, _sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
-        _wiz_w = min(self._ui_px(820), max(self._ui_px(640), _sw - self._ui_px(80)))
-        _wiz_h = min(self._ui_px(680), max(self._ui_px(500), _sh - self._ui_px(120)))
-        win.geometry("%dx%d" % (_wiz_w, _wiz_h))
+        _wiz_w, _wiz_h = self._wizard_size()
+        win.geometry(GEOMETRY_SIZE % (_wiz_w, _wiz_h))
         win.minsize(min(self._ui_px(760), _wiz_w), min(self._ui_px(520), _wiz_h))
         win.configure(bg=pal['bg'])
         win.transient(self.root)
@@ -3730,50 +3825,7 @@ class AutoClicker:
         vbar.grid_remove()
         host = tk.Frame(canvas, bg=pal['bg'])
         host_id = canvas.create_window((0, 0), window=host, anchor='nw')
-
-        def _sync_wizard_scroll(_event=None):
-            try:
-                need = host.winfo_reqheight() > canvas.winfo_height() + 1
-                if need:
-                    if not vbar.winfo_ismapped():
-                        vbar.grid()
-                elif vbar.winfo_ismapped():
-                    vbar.grid_remove()
-            except Exception:
-                pass
-
-        def _on_host_configure(_event=None):
-            canvas.configure(scrollregion=canvas.bbox('all'))
-            _sync_wizard_scroll()
-
-        def _on_canvas_configure(event):
-            canvas.itemconfigure(host_id, width=event.width)
-            _sync_wizard_scroll()
-
-        host.bind('<Configure>', _on_host_configure)
-        canvas.bind('<Configure>', _on_canvas_configure)
-
-        def _on_wizard_wheel(event):
-            # 向导打开时主页面仍在其下方；root.bind_all 的滚轮会滚错画布。
-            # 在 Toplevel 层拦截并 return break，让滚轮只作用于向导正文。
-            try:
-                num = getattr(event, 'num', None)
-                if num == 4:
-                    direction = -1
-                elif num == 5:
-                    direction = 1
-                else:
-                    direction = -1 if getattr(event, 'delta', 0) > 0 else 1
-                canvas.yview_scroll(direction * 3, 'units')
-            except Exception:
-                pass
-            return 'break'
-
-        for _seq in ('<MouseWheel>', '<Button-4>', '<Button-5>'):
-            try:
-                win.bind(_seq, _on_wizard_wheel, add='+')
-            except Exception:
-                pass
+        self._bind_wizard_scroll(win, canvas, host, host_id, vbar)
 
         self._wizard_canvas = canvas
         self._wizard_step_frames = []
@@ -3873,21 +3925,7 @@ class AutoClicker:
         # T08731：底部导航/跳转按钮图标化（下一步的文案由 _wizard_set_step 动态切换）
         self._iconize_toplevel(win)
         self._wizard_set_step(1)
-        try:
-            win.update_idletasks()
-            if self.root.winfo_viewable():
-                w = win.winfo_width()
-                h = win.winfo_height()
-                x = self.root.winfo_rootx() + max(0, (self.root.winfo_width() - w) // 2)
-                y = self.root.winfo_rooty() + max(0, (self.root.winfo_height() - h) // 2)
-                # 不越出屏幕（1280x720 下窗口中心可能把标题栏顶到屏幕外）
-                x = max(8, min(x, self.root.winfo_screenwidth() - w - 8))
-                y = max(8, min(y, self.root.winfo_screenheight() - h - 48))
-                win.geometry(GEOMETRY_OFFSET % (x, y))
-                win.grab_set()
-            win.focus_force()
-        except Exception:
-            pass
+        self._show_wizard_window(win)
 
 
     # ==================== FR-02 启动确认 + 结束摘要 ====================

@@ -1,0 +1,91 @@
+{
+  "component": {
+    "key": "AutoClicker",
+    "name": "AutoClicker",
+    "qualifier": "TRK",
+    "measures": [
+      {
+        "metric": "complexity",
+        "value": "2837"
+      },
+      {
+        "metric": "duplicated_lines_density",
+        "value": "0.2",
+        "bestValue": false
+      },
+      {
+        "metric": "duplicated_lines",
+        "value": "24",
+        "bestValue": false
+      },
+      {
+        "metric": "sqale_index",
+        "value": "125",
+        "bestValue": false
+      },
+      {
+        "metric": "sqale_rating",
+        "value": "1.0",
+        "bestValue": true
+      },
+      {
+        "metric": "bugs",
+        "value": "1",
+        "bestValue": false
+      },
+      {
+        "metric": "lines_to_cover",
+        "value": "3012"
+      },
+      {
+        "metric": "ncloc",
+        "value": "12960"
+      },
+      {
+        "metric": "coverage",
+        "value": "71.7",
+        "bestValue": false
+      },
+      {
+        "metric": "reliability_rating",
+        "value": "3.0",
+        "bestValue": false
+      },
+      {
+        "metric": "code_smells",
+        "value": "12",
+        "bestValue": false
+      },
+      {
+        "metric": "security_rating",
+        "value": "1.0",
+        "bestValue": true
+      },
+      {
+        "metric": "violations",
+        "value": "13",
+        "bestValue": false
+      },
+      {
+        "metric": "security_hotspots",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "uncovered_lines",
+        "value": "851",
+        "bestValue": false
+      },
+      {
+        "metric": "cognitive_complexity",
+        "value": "3236",
+        "bestValue": false
+      },
+      {
+        "metric": "vulnerabilities",
+        "value": "0",
+        "bestValue": true
+      }
+    ]
+  }
+}

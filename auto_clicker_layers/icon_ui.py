@@ -186,8 +186,7 @@ BUTTON_SPECS = {
     '×': ('close', '关闭提示条'),
 }
 
-# 兜底关键字规则：新增按钮忘记登记时仍能拿到语义相近的图标；
-# 顺序敏感（先匹配到的优先），因此把长语义放在短语义之前。
+# Fallback keyword rules: match order matters, longer semantics first.
 KEYWORD_RULES = (
     ('完成', 'check', '完成并保存当前设置'),
     ('取消', 'close', '取消当前操作'),
@@ -334,7 +333,7 @@ class IconFactory(object):
         if cached is not None:
             return cached
         try:
-            photo = self._render(icon, codepoint, size, color, glyph_ratio)
+            photo = self._render(codepoint, size, color, glyph_ratio)
         except Exception:
             self._disabled = True
             return None
@@ -345,7 +344,7 @@ class IconFactory(object):
         self._cache[key] = photo
         return photo
 
-    def _render(self, icon, codepoint, size, color, glyph_ratio):
+    def _render(self, codepoint, size, color, glyph_ratio):
         from PIL import Image, ImageColor, ImageDraw, ImageTk
         try:
             rgb = ImageColor.getrgb(str(color))[:3]
@@ -495,8 +494,6 @@ class TooltipManager(object):
                 vw, vh = widget.winfo_screenwidth(), widget.winfo_screenheight()
             right = vx + vw
             bottom = vy + vh
-            screen_w = vw
-            screen_h = vh
             # 远程桌面断开/锁屏时 Tk 可能返回越界坐标，回退到控件中心，避免提示框跑到屏幕外。
             if not (vx - 20000 <= px <= right + 20000) or not (vy - 20000 <= py <= bottom + 20000):
                 px = widget.winfo_rootx() + widget.winfo_width() // 2
@@ -508,9 +505,7 @@ class TooltipManager(object):
                 x = max(vx + 8, px - width - 14)
             x = max(vx + 8, min(x, right - width - 8))
             # 优先贴在控件上方/下方，避免提示框盖住正在悬浮的按钮本身。
-            wx = widget.winfo_rootx()
             wy = widget.winfo_rooty()
-            ww = widget.winfo_width()
             wh = widget.winfo_height()
             y = wy - height - 8
             if y < vy + 8:
@@ -522,6 +517,43 @@ class TooltipManager(object):
             self._tip.lift()
         except Exception:
             self.hide()
+
+
+def _extract_soft_state(args, kwargs):
+    """从 configure 调用的位置/关键字参数中拆出 state，返回 (soft_state, 剩余 args)。"""
+    if 'state' in kwargs:
+        return kwargs.pop('state'), args
+    if args and isinstance(args[0], dict) and 'state' in args[0]:
+        opts = dict(args[0])
+        soft_state = opts.pop('state')
+        return soft_state, (opts,)
+    if len(args) >= 2 and args[0] == 'state':
+        return args[1], tuple(args[2:])
+    return None, args
+
+
+def _configure_args_have_text(args, kwargs):
+    """判断本次 configure 调用是否包含 text 选项。"""
+    if 'text' in kwargs:
+        return True
+    if not args:
+        return False
+    first = args[0]
+    if isinstance(first, dict):
+        return 'text' in first
+    return first == 'text'
+
+
+def _sync_entry_soft_colors(entry, kwargs):
+    """主题/强调色切换会改这些颜色，同步缓存，重新启用时才能还原。"""
+    if 'bg' in kwargs:
+        entry.normal_bg = kwargs['bg']
+    if 'activebackground' in kwargs:
+        entry.normal_active_bg = kwargs['activebackground']
+    if 'fg' in kwargs:
+        entry.normal_fg = kwargs['fg']
+    if 'cursor' in kwargs:
+        entry.normal_cursor = kwargs['cursor']
 
 
 class _ButtonEntry(object):
@@ -840,8 +872,8 @@ class ButtonIconController(object):
             fg = entry.normal_fg
             cursor = entry.normal_cursor or 'hand2'
         configure = self._originals.get(widget) or widget.configure
-        opts = dict(state='normal', bg=bg, activebackground=active_bg,
-                    fg=fg, cursor=cursor)
+        opts = {'state': 'normal', 'bg': bg, 'activebackground': active_bg,
+                    'fg': fg, 'cursor': cursor}
         if image is not None:
             opts['image'] = image
         try:
@@ -887,46 +919,12 @@ class ButtonIconController(object):
             if entry is not None and entry.soft:
                 # 软禁用按钮不允许真正的 disabled 状态落到 Tk（会点阵化图标）；
                 # 这里截获 state，转成自己的灰底灰图标 + command 拦截。
-                if 'state' in kwargs:
-                    soft_state = kwargs.pop('state')
-                elif args and isinstance(args[0], dict) and 'state' in args[0]:
-                    opts = dict(args[0])
-                    soft_state = opts.pop('state')
-                    args = (opts,)
-                elif len(args) >= 2 and args[0] == 'state':
-                    # 兼容 Tk 的 configure('state', 'disabled') 双参数写法。
-                    soft_state = args[1]
-                    args = tuple(args[2:])
+                soft_state, args = _extract_soft_state(args, kwargs)
             result = original(*args, **kwargs)
             if entry is not None and entry.soft and not entry.soft_disabled:
-                # 主题/强调色切换会改这些颜色，同步缓存，重新启用时才能还原。
-                if 'bg' in kwargs:
-                    entry.normal_bg = kwargs['bg']
-                if 'activebackground' in kwargs:
-                    entry.normal_active_bg = kwargs['activebackground']
-                if 'fg' in kwargs:
-                    entry.normal_fg = kwargs['fg']
-                if 'cursor' in kwargs:
-                    entry.normal_cursor = kwargs['cursor']
+                _sync_entry_soft_colors(entry, kwargs)
             try:
-                has_text = ('text' in kwargs or
-                            (args and isinstance(args[0], dict) and 'text' in args[0]) or
-                            (args and args[0] == 'text'))
-                if soft_state is not None:
-                    if has_text:
-                        self.respec(widget)
-                    disabled = str(soft_state).lower() in ('disabled', '0')
-                    self._apply_soft_state(widget, disabled)
-                else:
-                    key = None
-                    if args and isinstance(args[0], str):
-                        key = args[0]
-                    if key in ('text', 'state') or 'text' in kwargs or 'state' in kwargs:
-                        # 文案变化意味着图标语义可能变化，必须重解析；仅状态变化按颜色判断。
-                        if key == 'text' or 'text' in kwargs:
-                            self.respec(widget)
-                        else:
-                            self.refresh(widget)
+                self._refresh_after_configure(widget, args, kwargs, soft_state)
             except tk.TclError:
                 pass
             except Exception:
@@ -938,6 +936,25 @@ class ButtonIconController(object):
             widget.config = configure
         except Exception:
             pass
+
+    def _refresh_after_configure(self, widget, args, kwargs, soft_state):
+        has_text = _configure_args_have_text(args, kwargs)
+        if soft_state is not None:
+            if has_text:
+                self.respec(widget)
+            disabled = str(soft_state).lower() in ('disabled', '0')
+            self._apply_soft_state(widget, disabled)
+            return
+        key = args[0] if args and isinstance(args[0], str) else None
+        text_changed = key == 'text' or 'text' in kwargs
+        state_changed = key == 'state' or 'state' in kwargs
+        if not (text_changed or state_changed):
+            return
+        # 文案变化意味着图标语义可能变化，必须重解析；仅状态变化按颜色判断。
+        if text_changed:
+            self.respec(widget)
+        else:
+            self.refresh(widget)
 
     def _bind(self, widget):
         widget.bind('<Enter>',

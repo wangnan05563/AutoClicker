@@ -1,0 +1,169 @@
+{
+  "component": {
+    "key": "AutoClicker",
+    "name": "AutoClicker",
+    "qualifier": "TRK",
+    "measures": [
+      {
+        "metric": "complexity",
+        "value": "2852"
+      },
+      {
+        "metric": "duplicated_lines_density",
+        "value": "0.2",
+        "bestValue": false
+      },
+      {
+        "metric": "duplicated_lines",
+        "value": "24",
+        "bestValue": false
+      },
+      {
+        "metric": "new_vulnerabilities",
+        "period": {
+          "index": 1,
+          "value": "0",
+          "bestValue": true
+        }
+      },
+      {
+        "metric": "new_coverage",
+        "period": {
+          "index": 1,
+          "value": "98.0",
+          "bestValue": false
+        }
+      },
+      {
+        "metric": "sqale_index",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "sqale_rating",
+        "value": "1.0",
+        "bestValue": true
+      },
+      {
+        "metric": "bugs",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "lines_to_cover",
+        "value": "3025"
+      },
+      {
+        "metric": "new_violations",
+        "period": {
+          "index": 1,
+          "value": "0",
+          "bestValue": true
+        }
+      },
+      {
+        "metric": "ncloc",
+        "value": "12995"
+      },
+      {
+        "metric": "coverage",
+        "value": "73.4",
+        "bestValue": false
+      },
+      {
+        "metric": "reliability_rating",
+        "value": "1.0",
+        "bestValue": true
+      },
+      {
+        "metric": "code_smells",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "new_lines",
+        "period": {
+          "index": 1,
+          "value": "369"
+        }
+      },
+      {
+        "metric": "security_rating",
+        "value": "1.0",
+        "bestValue": true
+      },
+      {
+        "metric": "violations",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "security_hotspots",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "new_bugs",
+        "period": {
+          "index": 1,
+          "value": "0",
+          "bestValue": true
+        }
+      },
+      {
+        "metric": "new_code_smells",
+        "period": {
+          "index": 1,
+          "value": "0",
+          "bestValue": true
+        }
+      },
+      {
+        "metric": "new_security_hotspots",
+        "period": {
+          "index": 1,
+          "value": "0",
+          "bestValue": true
+        }
+      },
+      {
+        "metric": "uncovered_lines",
+        "value": "806",
+        "bestValue": false
+      },
+      {
+        "metric": "cognitive_complexity",
+        "value": "3205",
+        "bestValue": false
+      },
+      {
+        "metric": "vulnerabilities",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "new_uncovered_lines",
+        "period": {
+          "index": 1,
+          "value": "1",
+          "bestValue": false
+        }
+      },
+      {
+        "metric": "new_lines_to_cover",
+        "period": {
+          "index": 1,
+          "value": "51"
+        }
+      },
+      {
+        "metric": "new_duplicated_lines_density",
+        "period": {
+          "index": 1,
+          "value": "0.0",
+          "bestValue": true
+        }
+      }
+    ]
+  }
+}

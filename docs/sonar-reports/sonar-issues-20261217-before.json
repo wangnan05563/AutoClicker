@@ -1,0 +1,1825 @@
+[
+  {
+    "key": "5e63d3a6-117b-4337-9aa5-8fac2d8cd3fe",
+    "rule": "python:S1481",
+    "severity": "MINOR",
+    "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+    "project": "AutoClicker",
+    "line": 498,
+    "hash": "9e34dad20552e86424d2e6a5f6a8e2e9",
+    "textRange": {
+      "startLine": 498,
+      "endLine": 498,
+      "startOffset": 12,
+      "endOffset": 20
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Remove the unused local variable \"screen_w\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "wangnan@hundsun.com",
+    "tags": [
+      "unused"
+    ],
+    "transitions": [
+      "accept",
+      "falsepositive",
+      "confirm",
+      "resolve",
+      "wontfix"
+    ],
+    "actions": [
+      "set_type",
+      "set_tags",
+      "comment",
+      "set_severity",
+      "assign"
+    ],
+    "comments": [],
+    "creationDate": "2026-12-14T02:32:11+08:00",
+    "updateDate": "2026-12-17T12:08:25+08:00",
+    "type": "CODE_SMELL",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "CLEAR",
+    "cleanCodeAttributeCategory": "INTENTIONAL",
+    "impacts": [
+      {
+        "softwareQuality": "MAINTAINABILITY",
+        "severity": "LOW"
+      }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+  },
+  {
+    "key": "7d13e4b5-4498-4d67-b8c0-3dd93442c430",
+    "rule": "python:S1481",
+    "severity": "MINOR",
+    "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+    "project": "AutoClicker",
+    "line": 499,
+    "hash": "7e2d34250696a86ef35d65828b434f75",
+    "textRange": {
+      "startLine": 499,
+      "endLine": 499,
+      "startOffset": 12,
+      "endOffset": 20
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Remove the unused local variable \"screen_h\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "wangnan@hundsun.com",
+    "tags": [
+      "unused"
+    ],
+    "transitions": [
+      "accept",
+      "falsepositive",
+      "confirm",
+      "resolve",
+      "wontfix"
+    ],
+    "actions": [
+      "set_type",
+      "set_tags",
+      "comment",
+      "set_severity",
+      "assign"
+    ],
+    "comments": [],
+    "creationDate": "2026-12-14T02:32:11+08:00",
+    "updateDate": "2026-12-17T12:08:25+08:00",
+    "type": "CODE_SMELL",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "CLEAR",
+    "cleanCodeAttributeCategory": "INTENTIONAL",
+    "impacts": [
+      {
+        "softwareQuality": "MAINTAINABILITY",
+        "severity": "LOW"
+      }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+  },
+  {
+    "key": "7e003969-ea59-489e-9ce6-e9a4033d8447",
+    "rule": "python:S7498",
+    "severity": "MINOR",
+    "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+    "project": "AutoClicker",
+    "line": 843,
+    "hash": "e7db90030dff3b7082e9653c7cf4af69",
+    "textRange": {
+      "startLine": 843,
+      "endLine": 843,
+      "startOffset": 15,
+      "endOffset": 19
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Replace this constructor call with a literal.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "wangnan@hundsun.com",
+    "tags": [],
+    "transitions": [
+      "accept",
+      "falsepositive",
+      "confirm",
+      "resolve",
+      "wontfix"
+    ],
+    "actions": [
+      "set_type",
+      "set_tags",
+      "comment",
+      "set_severity",
+      "assign"
+    ],
+    "comments": [],
+    "creationDate": "2026-12-14T02:32:11+08:00",
+    "updateDate": "2026-12-17T12:08:25+08:00",
+    "type": "CODE_SMELL",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "CONVENTIONAL",
+    "cleanCodeAttributeCategory": "CONSISTENT",
+    "impacts": [
+      {
+        "softwareQuality": "MAINTAINABILITY",
+        "severity": "LOW"
+      }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+  },
+  {
+    "key": "0cd11cc2-e839-4353-bddb-402cf0b3746c",
+    "rule": "python:S3776",
+    "severity": "CRITICAL",
+    "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+    "project": "AutoClicker",
+    "line": 878,
+    "hash": "6c722ee180003d88defaab58b7ca9396",
+    "textRange": {
+      "startLine": 878,
+      "endLine": 878,
+      "startOffset": 8,
+      "endOffset": 23
+    },
+    "flows": [
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 879,
+              "endLine": 879,
+              "startOffset": 8,
+              "endOffset": 10
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 887,
+              "endLine": 887,
+              "startOffset": 12,
+              "endOffset": 14
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 887,
+              "endLine": 887,
+              "startOffset": 33,
+              "endOffset": 36
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 890,
+              "endLine": 890,
+              "startOffset": 16,
+              "endOffset": 18
+            },
+            "msg": "+3 (incl 2 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 892,
+              "endLine": 892,
+              "startOffset": 16,
+              "endOffset": 20
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 892,
+              "endLine": 892,
+              "startOffset": 56,
+              "endOffset": 59
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 896,
+              "endLine": 896,
+              "startOffset": 16,
+              "endOffset": 20
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 896,
+              "endLine": 896,
+              "startOffset": 36,
+              "endOffset": 39
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 901,
+              "endLine": 901,
+              "startOffset": 12,
+              "endOffset": 14
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 901,
+              "endLine": 901,
+              "startOffset": 48,
+              "endOffset": 51
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 903,
+              "endLine": 903,
+              "startOffset": 16,
+              "endOffset": 18
+            },
+            "msg": "+3 (incl 2 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 905,
+              "endLine": 905,
+              "startOffset": 16,
+              "endOffset": 18
+            },
+            "msg": "+3 (incl 2 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 907,
+              "endLine": 907,
+              "startOffset": 16,
+              "endOffset": 18
+            },
+            "msg": "+3 (incl 2 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 909,
+              "endLine": 909,
+              "startOffset": 16,
+              "endOffset": 18
+            },
+            "msg": "+3 (incl 2 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 913,
+              "endLine": 913,
+              "startOffset": 87,
+              "endOffset": 89
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 913,
+              "endLine": 913,
+              "startOffset": 64,
+              "endOffset": 67
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 914,
+              "endLine": 914,
+              "startOffset": 34,
+              "endOffset": 37
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 915,
+              "endLine": 915,
+              "startOffset": 16,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 916,
+              "endLine": 916,
+              "startOffset": 20,
+              "endOffset": 22
+            },
+            "msg": "+3 (incl 2 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 920,
+              "endLine": 920,
+              "startOffset": 16,
+              "endOffset": 20
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 922,
+              "endLine": 922,
+              "startOffset": 20,
+              "endOffset": 22
+            },
+            "msg": "+3 (incl 2 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 922,
+              "endLine": 922,
+              "startOffset": 28,
+              "endOffset": 31
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 924,
+              "endLine": 924,
+              "startOffset": 20,
+              "endOffset": 22
+            },
+            "msg": "+3 (incl 2 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 924,
+              "endLine": 924,
+              "startOffset": 68,
+              "endOffset": 70
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 926,
+              "endLine": 926,
+              "startOffset": 24,
+              "endOffset": 26
+            },
+            "msg": "+4 (incl 3 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 926,
+              "endLine": 926,
+              "startOffset": 41,
+              "endOffset": 43
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 928,
+              "endLine": 928,
+              "startOffset": 24,
+              "endOffset": 28
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 930,
+              "endLine": 930,
+              "startOffset": 12,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 932,
+              "endLine": 932,
+              "startOffset": 12,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+            "textRange": {
+              "startLine": 939,
+              "endLine": 939,
+              "startOffset": 8,
+              "endOffset": 14
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      }
+    ],
+    "status": "OPEN",
+    "message": "Refactor this function to reduce its Cognitive Complexity from 54 to the 15 allowed.",
+    "effort": "44min",
+    "debt": "44min",
+    "author": "wangnan@hundsun.com",
+    "tags": [
+      "brain-overload"
+    ],
+    "transitions": [
+      "accept",
+      "falsepositive",
+      "confirm",
+      "resolve",
+      "wontfix"
+    ],
+    "actions": [
+      "set_type",
+      "set_tags",
+      "comment",
+      "set_severity",
+      "assign"
+    ],
+    "comments": [],
+    "creationDate": "2026-12-14T02:32:11+08:00",
+    "updateDate": "2026-12-17T12:08:25+08:00",
+    "type": "CODE_SMELL",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "FOCUSED",
+    "cleanCodeAttributeCategory": "ADAPTABLE",
+    "impacts": [
+      {
+        "softwareQuality": "MAINTAINABILITY",
+        "severity": "HIGH"
+      }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+  },
+  {
+    "key": "9a7c9743-c3dc-4479-82d1-bf41a37d1c58",
+    "rule": "python:S1192",
+    "severity": "CRITICAL",
+    "component": "AutoClicker:auto_clicker_py3.py",
+    "project": "AutoClicker",
+    "line": 451,
+    "hash": "792440b8d05f65bba04676e80edfee5b",
+    "textRange": {
+      "startLine": 451,
+      "endLine": 451,
+      "startOffset": 27,
+      "endOffset": 34
+    },
+    "flows": [
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3189,
+              "endLine": 3189,
+              "startOffset": 21,
+              "endOffset": 28
+            },
+            "msg": "Duplication",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3309,
+              "endLine": 3309,
+              "startOffset": 21,
+              "endOffset": 28
+            },
+            "msg": "Duplication",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3702,
+              "endLine": 3702,
+              "startOffset": 21,
+              "endOffset": 28
+            },
+            "msg": "Duplication",
+            "msgFormattings": []
+          }
+        ]
+      }
+    ],
+    "status": "OPEN",
+    "message": "Define a constant instead of duplicating this literal \"%dx%d\" 4 times.",
+    "effort": "8min",
+    "debt": "8min",
+    "author": "wangnan@hundsun.com",
+    "tags": [
+      "design"
+    ],
+    "transitions": [
+      "accept",
+      "falsepositive",
+      "confirm",
+      "resolve",
+      "wontfix"
+    ],
+    "actions": [
+      "set_type",
+      "set_tags",
+      "comment",
+      "set_severity",
+      "assign"
+    ],
+    "comments": [],
+    "creationDate": "2026-12-14T02:32:11+08:00",
+    "updateDate": "2026-12-17T12:08:25+08:00",
+    "type": "CODE_SMELL",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "DISTINCT",
+    "cleanCodeAttributeCategory": "ADAPTABLE",
+    "impacts": [
+      {
+        "softwareQuality": "MAINTAINABILITY",
+        "severity": "HIGH"
+      }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+  },
+  {
+    "key": "b4015185-7a29-4474-a0c6-ec3f875658e4",
+    "rule": "python:S3776",
+    "severity": "CRITICAL",
+    "component": "AutoClicker:auto_clicker_py3.py",
+    "project": "AutoClicker",
+    "line": 1483,
+    "hash": "c5843818e717bb96dea82ffd3a42b0f3",
+    "textRange": {
+      "startLine": 1483,
+      "endLine": 1483,
+      "startOffset": 8,
+      "endOffset": 29
+    },
+    "flows": [
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1486,
+              "endLine": 1486,
+              "startOffset": 8,
+              "endOffset": 10
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1486,
+              "endLine": 1486,
+              "startOffset": 21,
+              "endOffset": 24
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1491,
+              "endLine": 1491,
+              "startOffset": 8,
+              "endOffset": 10
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1493,
+              "endLine": 1493,
+              "startOffset": 16,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1495,
+              "endLine": 1495,
+              "startOffset": 16,
+              "endOffset": 20
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1498,
+              "endLine": 1498,
+              "startOffset": 20,
+              "endOffset": 22
+            },
+            "msg": "+3 (incl 2 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1498,
+              "endLine": 1498,
+              "startOffset": 44,
+              "endOffset": 47
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1501,
+              "endLine": 1501,
+              "startOffset": 12,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1504,
+              "endLine": 1504,
+              "startOffset": 8,
+              "endOffset": 10
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1506,
+              "endLine": 1506,
+              "startOffset": 16,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1508,
+              "endLine": 1508,
+              "startOffset": 16,
+              "endOffset": 20
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1510,
+              "endLine": 1510,
+              "startOffset": 12,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1513,
+              "endLine": 1513,
+              "startOffset": 8,
+              "endOffset": 10
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1514,
+              "endLine": 1514,
+              "startOffset": 16,
+              "endOffset": 19
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 1517,
+              "endLine": 1517,
+              "startOffset": 12,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      }
+    ],
+    "status": "OPEN",
+    "message": "Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.",
+    "effort": "12min",
+    "debt": "12min",
+    "author": "wangnan@hundsun.com",
+    "tags": [
+      "brain-overload"
+    ],
+    "transitions": [
+      "accept",
+      "falsepositive",
+      "confirm",
+      "resolve",
+      "wontfix"
+    ],
+    "actions": [
+      "set_type",
+      "set_tags",
+      "comment",
+      "set_severity",
+      "assign"
+    ],
+    "comments": [],
+    "creationDate": "2026-12-14T02:32:11+08:00",
+    "updateDate": "2026-12-17T12:08:25+08:00",
+    "type": "CODE_SMELL",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "FOCUSED",
+    "cleanCodeAttributeCategory": "ADAPTABLE",
+    "impacts": [
+      {
+        "softwareQuality": "MAINTAINABILITY",
+        "severity": "HIGH"
+      }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+  },
+  {
+    "key": "2cfd53ce-ec8a-42ac-9901-b997c5d1da50",
+    "rule": "python:S3776",
+    "severity": "CRITICAL",
+    "component": "AutoClicker:auto_clicker_py3.py",
+    "project": "AutoClicker",
+    "line": 3665,
+    "hash": "b461fbf074270cc14bb7054f089e5900",
+    "textRange": {
+      "startLine": 3665,
+      "endLine": 3665,
+      "startOffset": 8,
+      "endOffset": 30
+    },
+    "flows": [
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3667,
+              "endLine": 3667,
+              "startOffset": 8,
+              "endOffset": 10
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3671,
+              "endLine": 3671,
+              "startOffset": 12,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3674,
+              "endLine": 3674,
+              "startOffset": 8,
+              "endOffset": 10
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3674,
+              "endLine": 3674,
+              "startOffset": 21,
+              "endOffset": 24
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3678,
+              "endLine": 3678,
+              "startOffset": 8,
+              "endOffset": 14
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3682,
+              "endLine": 3682,
+              "startOffset": 69,
+              "endOffset": 71
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3737,
+              "endLine": 3737,
+              "startOffset": 16,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3738,
+              "endLine": 3738,
+              "startOffset": 20,
+              "endOffset": 22
+            },
+            "msg": "+3 (incl 2 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3740,
+              "endLine": 3740,
+              "startOffset": 16,
+              "endOffset": 20
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3742,
+              "endLine": 3742,
+              "startOffset": 12,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3761,
+              "endLine": 3761,
+              "startOffset": 16,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3763,
+              "endLine": 3763,
+              "startOffset": 16,
+              "endOffset": 20
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3765,
+              "endLine": 3765,
+              "startOffset": 16,
+              "endOffset": 20
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3766,
+              "endLine": 3766,
+              "startOffset": 35,
+              "endOffset": 37
+            },
+            "msg": "+3 (incl 2 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3768,
+              "endLine": 3768,
+              "startOffset": 12,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3772,
+              "endLine": 3772,
+              "startOffset": 8,
+              "endOffset": 11
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3775,
+              "endLine": 3775,
+              "startOffset": 12,
+              "endOffset": 18
+            },
+            "msg": "+2 (incl 1 for nesting)",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3787,
+              "endLine": 3787,
+              "startOffset": 8,
+              "endOffset": 11
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3878,
+              "endLine": 3878,
+              "startOffset": 12,
+              "endOffset": 14
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3889,
+              "endLine": 3889,
+              "startOffset": 8,
+              "endOffset": 14
+            },
+            "msg": "+1",
+            "msgFormattings": []
+          }
+        ]
+      }
+    ],
+    "status": "OPEN",
+    "message": "Refactor this function to reduce its Cognitive Complexity from 30 to the 15 allowed.",
+    "effort": "20min",
+    "debt": "20min",
+    "author": "wangnan@hundsun.com",
+    "tags": [
+      "brain-overload"
+    ],
+    "transitions": [
+      "accept",
+      "falsepositive",
+      "confirm",
+      "resolve",
+      "wontfix"
+    ],
+    "actions": [
+      "set_type",
+      "set_tags",
+      "comment",
+      "set_severity",
+      "assign"
+    ],
+    "comments": [],
+    "creationDate": "2026-12-14T02:32:11+08:00",
+    "updateDate": "2026-12-17T12:08:25+08:00",
+    "type": "CODE_SMELL",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "FOCUSED",
+    "cleanCodeAttributeCategory": "ADAPTABLE",
+    "impacts": [
+      {
+        "softwareQuality": "MAINTAINABILITY",
+        "severity": "HIGH"
+      }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+  },
+  {
+    "key": "b9d30c93-38a9-4185-97d9-4e843ef0e050",
+    "rule": "python:S1192",
+    "severity": "CRITICAL",
+    "component": "AutoClicker:auto_clicker_py3.py",
+    "project": "AutoClicker",
+    "line": 3753,
+    "hash": "7a12db82df016ba4efdee9dca1a785d3",
+    "textRange": {
+      "startLine": 3753,
+      "endLine": 3753,
+      "startOffset": 18,
+      "endOffset": 31
+    },
+    "flows": [
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 3754,
+              "endLine": 3754,
+              "startOffset": 20,
+              "endOffset": 33
+            },
+            "msg": "Duplication",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "AutoClicker:auto_clicker_py3.py",
+            "textRange": {
+              "startLine": 5408,
+              "endLine": 5408,
+              "startOffset": 27,
+              "endOffset": 40
+            },
+            "msg": "Duplication",
+            "msgFormattings": []
+          }
+        ]
+      }
+    ],
+    "status": "OPEN",
+    "message": "Define a constant instead of duplicating this literal '<Configure>' 3 times.",
+    "effort": "6min",
+    "debt": "6min",
+    "author": "wangnan@hundsun.com",
+    "tags": [
+      "design"
+    ],
+    "transitions": [
+      "accept",
+      "falsepositive",
+      "confirm",
+      "resolve",
+      "wontfix"
+    ],
+    "actions": [
+      "set_type",
+      "set_tags",
+      "comment",
+      "set_severity",
+      "assign"
+    ],
+    "comments": [],
+    "creationDate": "2026-12-14T02:32:11+08:00",
+    "updateDate": "2026-12-17T12:08:25+08:00",
+    "type": "CODE_SMELL",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "DISTINCT",
+    "cleanCodeAttributeCategory": "ADAPTABLE",
+    "impacts": [
+      {
+        "softwareQuality": "MAINTAINABILITY",
+        "severity": "HIGH"
+      }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+  },
+  {
+    "key": "a0672f53-927f-4149-b5cb-d677fffb2a16",
+    "rule": "python:S1481",
+    "severity": "MINOR",
+    "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+    "project": "AutoClicker",
+    "line": 511,
+    "hash": "f8ed68f87422ff8d676771139b0c752d",
+    "textRange": {
+      "startLine": 511,
+      "endLine": 511,
+      "startOffset": 12,
+      "endOffset": 14
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Remove the unused local variable \"wx\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "wangnan@hundsun.com",
+    "tags": [
+      "unused"
+    ],
+    "transitions": [
+      "accept",
+      "falsepositive",
+      "confirm",
+      "resolve",
+      "wontfix"
+    ],
+    "actions": [
+      "set_type",
+      "set_tags",
+      "comment",
+      "set_severity",
+      "assign"
+    ],
+    "comments": [],
+    "creationDate": "2026-12-10T22:54:15+08:00",
+    "updateDate": "2026-12-17T12:08:25+08:00",
+    "type": "CODE_SMELL",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "CLEAR",
+    "cleanCodeAttributeCategory": "INTENTIONAL",
+    "impacts": [
+      {
+        "softwareQuality": "MAINTAINABILITY",
+        "severity": "LOW"
+      }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+  },
+  {
+    "key": "ab65f655-8820-417c-9a6a-e27ad0408b84",
+    "rule": "python:S1481",
+    "severity": "MINOR",
+    "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+    "project": "AutoClicker",
+    "line": 513,
+    "hash": "66b7b1455cf863c07a207f6080f454c5",
+    "textRange": {
+      "startLine": 513,
+      "endLine": 513,
+      "startOffset": 12,
+      "endOffset": 14
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Remove the unused local variable \"ww\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "wangnan@hundsun.com",
+    "tags": [
+      "unused"
+    ],
+    "transitions": [
+      "accept",
+      "falsepositive",
+      "confirm",
+      "resolve",
+      "wontfix"
+    ],
+    "actions": [
+      "set_type",
+      "set_tags",
+      "comment",
+      "set_severity",
+      "assign"
+    ],
+    "comments": [],
+    "creationDate": "2026-12-10T22:54:15+08:00",
+    "updateDate": "2026-12-17T12:08:25+08:00",
+    "type": "CODE_SMELL",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "CLEAR",
+    "cleanCodeAttributeCategory": "INTENTIONAL",
+    "impacts": [
+      {
+        "softwareQuality": "MAINTAINABILITY",
+        "severity": "LOW"
+      }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+  },
+  {
+    "key": "293068cf-0f3e-4134-b57b-72e5eb621ec0",
+    "rule": "python:S125",
+    "severity": "MAJOR",
+    "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+    "project": "AutoClicker",
+    "line": 189,
+    "hash": "f0c3232c0ee3e53860f07350c5e2a108",
+    "textRange": {
+      "startLine": 189,
+      "endLine": 189,
+      "startOffset": 0,
+      "endOffset": 31
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Remove this commented out code.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "wangnan@hundsun.com",
+    "tags": [
+      "unused"
+    ],
+    "transitions": [
+      "accept",
+      "falsepositive",
+      "confirm",
+      "resolve",
+      "wontfix"
+    ],
+    "actions": [
+      "set_type",
+      "set_tags",
+      "comment",
+      "set_severity",
+      "assign"
+    ],
+    "comments": [],
+    "creationDate": "2026-12-10T21:41:24+08:00",
+    "updateDate": "2026-12-17T12:08:25+08:00",
+    "type": "CODE_SMELL",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "CLEAR",
+    "cleanCodeAttributeCategory": "INTENTIONAL",
+    "impacts": [
+      {
+        "softwareQuality": "MAINTAINABILITY",
+        "severity": "MEDIUM"
+      }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+  },
+  {
+    "key": "93d887ca-7cb3-44da-b49b-1e985fbae6d4",
+    "rule": "python:S1172",
+    "severity": "MAJOR",
+    "component": "AutoClicker:auto_clicker_layers/icon_ui.py",
+    "project": "AutoClicker",
+    "line": 348,
+    "hash": "01a2da6483d450c26fbb9a96d8520031",
+    "textRange": {
+      "startLine": 348,
+      "endLine": 348,
+      "startOffset": 22,
+      "endOffset": 26
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Remove the unused function parameter \"icon\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "wangnan@hundsun.com",
+    "tags": [
+      "unused"
+    ],
+    "transitions": [
+      "accept",
+      "falsepositive",
+      "confirm",
+      "resolve",
+      "wontfix"
+    ],
+    "actions": [
+      "set_type",
+      "set_tags",
+      "comment",
+      "set_severity",
+      "assign"
+    ],
+    "comments": [],
+    "creationDate": "2026-12-10T21:41:24+08:00",
+    "updateDate": "2026-12-17T12:08:25+08:00",
+    "type": "CODE_SMELL",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "CLEAR",
+    "cleanCodeAttributeCategory": "INTENTIONAL",
+    "impacts": [
+      {
+        "softwareQuality": "MAINTAINABILITY",
+        "severity": "MEDIUM"
+      }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+  },
+  {
+    "key": "93a0fe3c-e51d-458f-af8b-5d27a56c86cf",
+    "rule": "python:S1244",
+    "severity": "MAJOR",
+    "component": "AutoClicker:auto_clicker_py3.py",
+    "project": "AutoClicker",
+    "line": 818,
+    "hash": "ba35c6ae31e43c797a7ae6cb149980c6",
+    "textRange": {
+      "startLine": 818,
+      "endLine": 818,
+      "startOffset": 11,
+      "endOffset": 29
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Do not perform equality checks with floating point values.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "wangnan@hundsun.com",
+    "tags": [
+      "pytorch",
+      "data-science",
+      "numpy",
+      "suspicious"
+    ],
+    "transitions": [
+      "accept",
+      "falsepositive",
+      "confirm",
+      "resolve",
+      "wontfix"
+    ],
+    "actions": [
+      "set_type",
+      "set_tags",
+      "comment",
+      "set_severity",
+      "assign"
+    ],
+    "comments": [],
+    "creationDate": "2026-12-10T21:41:24+08:00",
+    "updateDate": "2026-12-17T12:08:25+08:00",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "codeVariants": [],
+    "cleanCodeAttribute": "LOGICAL",
+    "cleanCodeAttributeCategory": "INTENTIONAL",
+    "impacts": [
+      {
+        "softwareQuality": "RELIABILITY",
+        "severity": "MEDIUM"
+      }
+    ],
+    "issueStatus": "OPEN",
+    "prioritizedRule": false,
+    "fromSonarQubeUpdate": false,
+    "internalTags": [],
+    "linkedTicketStatus": "NOT_LINKED"
+  }
+]
