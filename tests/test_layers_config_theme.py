@@ -53,6 +53,18 @@ class ConfigLayerTests(unittest.TestCase):
         self.assertEqual(out['macro_recent'], [])
         self.assertEqual(out['multi_points'], [])
 
+    def test_normalize_turns_off_failsafe_for_move_only_mode(self):
+        """只移动不点击模式无点击动作，位移急停只会误停：加载旧配置时自动关闭。"""
+        out = cfg.normalize_config({'mouse_move_only': True, 'failsafe_enabled': True})
+        self.assertFalse(out['failsafe_enabled'])
+        self.assertTrue(cfg.normalize_config(
+            {'mouse_move_only': False, 'failsafe_enabled': True})['failsafe_enabled'])
+        out = cfg.normalize_config({
+            'mouse_move_only': True, 'failsafe_enabled': True,
+            'profiles': {'旧方案': {'mouse_move_only': True, 'failsafe_enabled': True}},
+        })
+        self.assertFalse(out['profiles']['旧方案']['failsafe_enabled'])
+
     def test_config_version(self):
         self.assertEqual(cfg.config_version({'config_version': 2}), 2)
         self.assertEqual(cfg.config_version({'config_version': '3'}), 3)

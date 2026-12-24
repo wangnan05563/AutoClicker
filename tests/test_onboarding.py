@@ -41,6 +41,7 @@ class ApplyTemplateTests(unittest.TestCase):
         self.assertTrue(out['mouse_move_only'])
         self.assertTrue(out['mouse_follow_enabled'])
         self.assertTrue(out['prevent_sleep'])
+        self.assertFalse(out['failsafe_enabled'])
         self.assertEqual(out['click_mode'], 'center')
         self.assertEqual(out['ui_mode'], 'simple')
         self.assertTrue(out['onboarding_done'])
@@ -105,6 +106,8 @@ class ApplyTemplateTests(unittest.TestCase):
         self.assertEqual(out['click_area'],
                          {'x': 50, 'y': 40, 'width': 1, 'height': 1})
         self.assertTrue(onboarding.SAFE_TEMPLATE['patch']['mouse_move_only'])
+        self.assertFalse(out['failsafe_enabled'])
+        self.assertFalse(onboarding.SAFE_TEMPLATE['patch']['failsafe_enabled'])
         summary = '\n'.join(onboarding.summary_lines('safe', out))
         self.assertIn('只移动不点击', summary)
 

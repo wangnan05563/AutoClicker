@@ -2718,18 +2718,41 @@ class AutoClicker:
         except Exception as e:
             print(MSG_SAVE_CONFIG_FAILED + str(e))
             
+    def _refresh_failsafe_check(self):
+        """只移动不点击模式没有点击动作，failsafe 不适用：禁用勾选并自动取消。
+
+        返回 True 表示本次调用把已勾选的 failsafe 自动取消了。
+        """
+        move_only = bool(self.mouse_move_only_var.get())
+        changed = False
+        if move_only and self.failsafe_var.get():
+            self.failsafe_var.set(False)
+            changed = True
+        if move_only:
+            self.config['failsafe_enabled'] = False
+        try:
+            self.failsafe_check.config(state=(tk.DISABLED if move_only else tk.NORMAL))
+        except Exception:
+            pass
+        return changed
+
     def on_mouse_move_only_changed(self):
         """只移动不点击选项改变时的回调"""
         try:
-            self.config['mouse_move_only'] = self.mouse_move_only_var.get()
-            self.save_config()
-            if self.mouse_move_only_var.get():
+            move_only = bool(self.mouse_move_only_var.get())
+            self.config['mouse_move_only'] = move_only
+            if move_only:
                 # 自动启用鼠标跟随
                 self.mouse_follow_var.set(True)
                 self.config['mouse_follow_enabled'] = True
                 self.log_message("已启用只移动不点击模式（鼠标跟随已自动启用）")
+                if self._refresh_failsafe_check():
+                    self.log_message(
+                        "只移动不点击模式不使用鼠标位移急停，已自动关闭 failsafe（仍可用 F8/Esc 停止）")
             else:
                 self.log_message("已禁用只移动不点击模式")
+                self._refresh_failsafe_check()
+            self.save_config()
         except Exception as e:
             print(MSG_SAVE_CONFIG_FAILED + str(e))
 
@@ -4351,6 +4374,8 @@ class AutoClicker:
             self.click_limit_var.set(str(self.config.get('click_limit', 0)))
             self.duration_limit_var.set(str(self.config.get('duration_limit', 0)))
             self.failsafe_var.set(self.config.get('failsafe_enabled', False))
+            # 旧配置/旧方案可能同时开了「只移动不点击 + failsafe」，回填时统一收敛
+            self._refresh_failsafe_check()
             self.target_window_var.set(str(self.config.get('target_window_keyword', '')))
             self.close_to_tray_var.set(self.config.get('close_to_tray', True))
             self.click_button_var.set(self.config.get('click_button', 'left'))
@@ -4928,12 +4953,13 @@ class AutoClicker:
             font=('微软雅黑', 11), width=6, justify='center')
         self.duration_entry.pack(side=tk.LEFT, padx=(5, 0))
 
-        # 鼠标位移 failsafe（CX-01）
+        # 鼠标位移 failsafe（CX-01）：仅在会真实点击的模式下生效
         self.failsafe_var = tk.BooleanVar(value=self.config.get('failsafe_enabled', False))
         self.failsafe_check = ttk.Checkbutton(
-            safety_card, text="鼠标移动即停 (failsafe，移动>20px自动急停)",
+            safety_card, text="鼠标移动即停 (failsafe，点击模式下移动>20px自动急停)",
             variable=self.failsafe_var)
         self.failsafe_check.pack(anchor=tk.W)
+        self._refresh_failsafe_check()
 
         # 关闭行为（CX-06）
         self.close_to_tray_var = tk.BooleanVar(value=self.config.get('close_to_tray', True))
@@ -6270,7 +6296,9 @@ class AutoClicker:
         return None, lead_est, True
 
     def _click_loop_failsafe(self, failsafe_base):
+        # 只移动不点击模式没有真实点击，位移急停不参与判定（正常用鼠标不应被急停）
         if (self.failsafe_enabled and self._run_active()
+                and not getattr(self, 'mouse_move_only_cache', False)
                 and self._failsafe_armed
                 and self._failsafe_triggered(failsafe_base)):
             self.stop_clicking(reason="鼠标位移触发安全停止 (failsafe)")
@@ -6538,7 +6566,9 @@ class AutoClicker:
         self.startup_countdown = params['countdown']
         self.click_limit = params['click_limit']
         self.duration_limit = params['duration_limit']
-        self.failsafe_enabled = self.failsafe_var.get()
+        self.mouse_move_only_cache = self.mouse_move_only_var.get()
+        # 只移动不点击模式不产生真实点击，failsafe 不生效（即使旧配置勾选也忽略）
+        self.failsafe_enabled = bool(self.failsafe_var.get()) and not self.mouse_move_only_cache
         # T05824：首次点击前不启用位移基线，避免用户点“开始”后自然移开鼠标被误判
         self._failsafe_armed = False
         self._failsafe_base = get_cursor_pos() if self.failsafe_enabled else None
@@ -6562,7 +6592,6 @@ class AutoClicker:
         self._window_mismatch_active = False
         self.mouse_follow_cache = self.mouse_follow_var.get()
         self.mouse_speed_cache = float(self.mouse_speed_var.get())
-        self.mouse_move_only_cache = self.mouse_move_only_var.get()
         self.click_mode_cache = self.mode_var.get()
         self.multi_points = self.config.get('multi_points', [])
         return run_id, cancel_event

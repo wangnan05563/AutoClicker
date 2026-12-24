@@ -404,6 +404,17 @@ class ClickLoopTests(unittest.TestCase):
         self.assertEqual(obj._failsafe_base, (300, 300))
         self.assertNotIn('failsafe', obj.stop_clicking.call_args.kwargs['reason'])
 
+    def test_move_only_mode_ignores_failsafe(self):
+        """只移动不点击模式：正常用鼠标不应触发位移急停。"""
+        obj = self._base_obj()
+        obj.failsafe_enabled = True
+        obj.mouse_move_only_cache = True
+        obj._failsafe_armed = True
+        obj._failsafe_base = (0, 0)
+        with mock.patch.object(app_module, 'get_cursor_pos', return_value=(300, 300)):
+            self.assertFalse(obj._click_loop_failsafe((0, 0)))
+        obj.stop_clicking.assert_not_called()
+
     def test_pause_gate_delays_first_click_until_resumed(self):
         """T06150：暂停期间不点击，恢复后才执行且计数保留。"""
         obj = self._base_obj()
@@ -417,6 +428,73 @@ class ClickLoopTests(unittest.TestCase):
         elapsed = time.perf_counter() - started
         self.assertEqual(obj.click_count, 1)
         self.assertGreaterEqual(elapsed, 0.08)
+
+
+class MoveOnlyFailsafeTests(unittest.TestCase):
+    """只移动不点击模式与 failsafe（位移急停）互斥：避免正常移动鼠标被误停。"""
+
+    def _obj(self, move_only, failsafe):
+        obj = make_clicker()
+        obj.config = {'mouse_move_only': move_only, 'failsafe_enabled': failsafe}
+        obj.mouse_move_only_var = FakeVar(move_only)
+        obj.mouse_follow_var = FakeVar(False)
+        obj.failsafe_var = FakeVar(failsafe)
+        obj.failsafe_check = mock.Mock()
+        obj.log_message = mock.Mock()
+        obj.save_config = mock.Mock()
+        return obj
+
+    def test_enable_move_only_turns_off_failsafe_and_disables_check(self):
+        obj = self._obj(True, True)
+        obj.on_mouse_move_only_changed()
+        self.assertFalse(obj.failsafe_var.get())
+        self.assertFalse(obj.config['failsafe_enabled'])
+        self.assertTrue(obj.config['mouse_move_only'])
+        self.assertTrue(obj.config['mouse_follow_enabled'])
+        self.assertEqual(obj.failsafe_check.config.call_args.kwargs.get('state'), 'disabled')
+        obj.save_config.assert_called_once()
+        logs = '\n'.join(str(c.args[0]) for c in obj.log_message.call_args_list if c.args)
+        self.assertIn('failsafe', logs)
+
+    def test_disable_move_only_restores_failsafe_check(self):
+        obj = self._obj(False, True)
+        obj.on_mouse_move_only_changed()
+        self.assertEqual(obj.failsafe_check.config.call_args.kwargs.get('state'), 'normal')
+        self.assertTrue(obj.config['failsafe_enabled'])
+        self.assertFalse(obj.config['mouse_move_only'])
+
+    def test_start_runtime_ignores_failsafe_when_move_only(self):
+        import threading
+        obj = make_clicker()
+        obj._run_id = 0
+        obj._click_cancel_event = None
+        obj._daily_run_recorded = False
+        obj._consecutive_click_failures = 0
+        obj._last_abnormal_reason = ''
+        obj._pending_end_summary = False
+        obj.countdown_cancelled = False
+        obj._interval_change_event = threading.Event()
+        obj.failsafe_var = FakeVar(True)
+        obj.mouse_follow_var = FakeVar(True)
+        obj.mouse_speed_var = FakeVar('0.1')
+        obj.mouse_move_only_var = FakeVar(True)
+        obj.mode_var = FakeVar('center')
+        obj.prevent_sleep_var = FakeVar(False)
+        obj.target_window_var = FakeVar('')
+        obj.interval_unit_var = FakeVar('s')
+        obj.use_multi_points_var = FakeVar(False)
+        obj.click_button_var = FakeVar('left')
+        obj.config = {'multi_points': []}
+        params = {
+            'countdown': 0, 'click_limit': 0, 'duration_limit': 0, 'jitter': 0,
+            'use_cps': False, 'cps_range': None, 'duty_pct': 0, 'double_gap_ms': 30,
+            'interval': 300, 'hold_ms': 10,
+        }
+        obj._apply_start_runtime(params)
+        self.assertFalse(obj.failsafe_enabled)
+        self.assertFalse(obj._failsafe_armed)
+        self.assertIsNone(obj._failsafe_base)
+        self.assertTrue(obj.mouse_move_only_cache)
 
 
 class ClickCountTests(unittest.TestCase):

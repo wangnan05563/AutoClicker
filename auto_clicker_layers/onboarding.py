@@ -6,7 +6,8 @@
 - checkin      挂机签到：点击 1 次后自动停止，防锁屏
 - button_repeat 固定按钮连点：1 秒一次，不限次数
 - custom       自定义：保留现有参数，仅切到简单模式
-- safe         推荐安全：10 秒一次、3 秒倒计时、鼠标位移急停、防锁屏
+- safe         推荐安全：10 秒一次、3 秒倒计时、防锁屏（只移动不点击，不启用位移急停）
+备注：只移动不点击模式没有真实点击，failsafe（位移急停）只会把正常移动鼠标误判为急停，故模板不启用。
 """
 import copy
 
@@ -27,7 +28,7 @@ TEMPLATES = (
             'mouse_move_only': True,
             'click_limit': 0,
             'duration_limit': 0,
-            'failsafe_enabled': True,
+            'failsafe_enabled': False,
         },
     },
     {
@@ -88,7 +89,7 @@ SAFE_TEMPLATE = {
     'id': SAFE_ID,
     'name': '安全试运行（只移动）',
     'icon': 'shield',
-    'description': '每 10 秒轻微移动鼠标，不点击；3 秒倒计时 + 位移急停 + 防锁屏，适合第一次试用。',
+    'description': '每 10 秒轻微移动鼠标，不点击；3 秒倒计时 + 防锁屏，适合第一次试用。',
     'patch': {
         'interval_seconds': 10,
         'interval_unit': 's',
@@ -98,7 +99,7 @@ SAFE_TEMPLATE = {
         'mouse_move_only': True,
         'click_limit': 0,
         'duration_limit': 0,
-        'failsafe_enabled': True,
+        'failsafe_enabled': False,
         'startup_countdown': 3,
     },
 }

@@ -99,6 +99,15 @@ def _normalize_schedule(config):
     config['schedule'] = sched
 
 
+def _normalize_failsafe(config):
+    """只移动不点击模式没有点击动作，failsafe（位移急停）只会误停正常用鼠标，强制关闭。"""
+    if config.get('mouse_move_only'):
+        config['failsafe_enabled'] = False
+    for snap in (config.get('profiles') or {}).values():
+        if isinstance(snap, dict) and snap.get('mouse_move_only'):
+            snap['failsafe_enabled'] = False
+
+
 def _normalize_collections(config):
     if not isinstance(config.get('profiles'), dict):
         config['profiles'] = {}
@@ -125,6 +134,7 @@ def normalize_config(config):
     _normalize_theme_and_version(config, had_theme_pack)
     _normalize_schedule(config)
     _normalize_collections(config)
+    _normalize_failsafe(config)
     # M12：Esc 固定为急停，不能再作为启动热键
     if str(config.get('hotkey_start') or '').strip().lower() == 'esc':
         config['hotkey_start'] = 'f6'
