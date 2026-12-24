@@ -9,14 +9,22 @@ $exe = (Resolve-Path $ExePath).Path
 $tempHome = Join-Path $env:TEMP ("autoclicker_exit_test_" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $tempHome | Out-Null
 
-# 隔离配置：不自动点击、不保活、关闭窗口即退出
+# 配置可能来自旧版本或真实用户配置，缺字段时 Add-Member 补齐，避免严格模式赋值报错
+function Set-ConfigValue {
+    param($ConfigObject, [string]$Name, $Value)
+    if ($ConfigObject.PSObject.Properties.Name -contains $Name) {
+        $ConfigObject.$Name = $Value
+    } else {
+        $ConfigObject | Add-Member -NotePropertyName $Name -NotePropertyValue $Value
+    }
+}
 $baseConfigPath = Join-Path $env:USERPROFILE '.auto_clicker_config_py3.json'
 if (Test-Path $baseConfigPath) {
     $config = Get-Content $baseConfigPath -Raw -Encoding UTF8 | ConvertFrom-Json
 } else {
     $config = [pscustomobject]@{
         interval_seconds = 60
-        auto_start = $false
+        autostart = $false
         prevent_sleep = $false
         close_to_tray = $false
         mouse_move_only = $false
@@ -34,19 +42,15 @@ if (Test-Path $baseConfigPath) {
         onboarding_template = 'safe'
     }
 }
-$config.auto_start = $false
-$config.prevent_sleep = $false
-$config.close_to_tray = $false
-$config.mouse_move_only = $false
-$config.failsafe_enabled = $false
-$config.startup_countdown = 0
-$config.interval_seconds = 60
+Set-ConfigValue $config 'autostart' $false
+Set-ConfigValue $config 'prevent_sleep' $false
+Set-ConfigValue $config 'close_to_tray' $false
+Set-ConfigValue $config 'mouse_move_only' $false
+Set-ConfigValue $config 'failsafe_enabled' $false
+Set-ConfigValue $config 'startup_countdown' 0
+Set-ConfigValue $config 'interval_seconds' 60
 # 隔离配置已视为完成首启，避免 FR-01 向导抢走主窗口标题，干扰启动检测
-if ($config.PSObject.Properties.Name -contains 'onboarding_done') {
-    $config.onboarding_done = $true
-} else {
-    $config | Add-Member -NotePropertyName onboarding_done -NotePropertyValue $true
-}
+Set-ConfigValue $config 'onboarding_done' $true
 $config | ConvertTo-Json -Depth 20 | Set-Content (Join-Path $tempHome '.auto_clicker_config_py3.json') -Encoding UTF8
 
 $beforeProcessIds = @(Get-Process AutoClicker -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
